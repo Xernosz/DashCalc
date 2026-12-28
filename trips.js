@@ -18,7 +18,7 @@ const minutesBetween = (start, end) => {
 };
 
 const storeKey = (name) => {
-    return String(name ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+    return typeof name !== "string" ? "" : name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 };
 
 const milesApart = (from, to) => {
@@ -256,7 +256,7 @@ const rememberSpot = async (stop) => {
 
     const { spot } = await findMe();
     const trip = currentTrip();
-    if (spot === null || before === null) return;
+    if (spot === null || before === null || loadSettings().useGps !== true) return;
 
     if (stop === "end") {
         const wasUndone = trip !== null && trip.offerId === before.offerId && trip.endedAt === null;
@@ -269,7 +269,8 @@ const rememberSpot = async (stop) => {
 
     if (drop !== null) trip.unpaidMiles = milesApart(drop, spot) * ROADS_ARE_LONGER;
 
-    trip.spots[stop] = spot;
+    if (stop === "end") trip.gpsMiles = milesGpsSaw(trip.spots, spot);
+    else trip.spots[stop] = spot;
     saveTrip(trip);
 
     if (stop === "store" && storeKey(trip.offer.store) === "") {
@@ -286,9 +287,8 @@ const nameTripStore = (offerId, name) => {
     saveOffers(offers);
 };
 
-const milesGpsSaw = (trip) => {
-    const { start, store, end } = trip.spots;
-    if (!isSpot(start) || !isSpot(end)) return 0;
+const milesGpsSaw = ({ start, store }, end) => {
+    if (!isSpot(start)) return 0;
     return isSpot(store) ? milesApart(start, store) + milesApart(store, end) : milesApart(start, end);
 };
 
@@ -338,4 +338,18 @@ const finishTrip = (trip, numbers) => {
     return offer;
 };
 
+const forgetOldTrip = () => {
+    const trip = currentTrip();
+    if (trip === null) {
+        forgetTrip();
+        return;
+    }
+
+    if (minutesBetween(trip.startedAt, new Date().toISOString()) > LONGEST_TRIP_MINUTES) {
+        delete trip.spots.start;
+        saveTrip(trip);
+    }
+};
+
 forgetOldDrop();
+forgetOldTrip();

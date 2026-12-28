@@ -139,7 +139,7 @@ const buildEntry = (offer) => {
     const details = document.createElement("div");
     details.className = "entry__main";
     details.append(topLine);
-    if (offer.store) details.append(spanWith("entry__store", offer.store));
+    if (storeKey(offer.store) !== "") details.append(spanWith("entry__store", offer.store));
     details.append(rateLine, metaLine);
 
     const deleteButton = document.createElement("button");
@@ -406,7 +406,7 @@ const csvRowFor = (offer) => {
         numberOrEmpty(offer.minutes, 1),
         numberOrEmpty(offer.hourly, 2),
         numberOrEmpty(perMileOf(offer), 2),
-        offer.grade ?? "",
+        csvText(offer.grade),
         csvText(offer.store),
         offer.trip ? "yes" : "no",
         numberOrEmpty(offer.trip?.wait, 1)
@@ -442,6 +442,37 @@ const isUsableOffer = (offer) => {
         Number.isFinite(offer.miles) && offer.miles > 0;
 };
 
+const LONGEST_STORE_NAME = 60;
+const isDate = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value));
+
+const cleanTrip = (trip) => {
+    if (!isObject(trip) || !isDate(trip.startedAt) || !isDate(trip.endedAt)) return undefined;
+
+    return {
+        startedAt: trip.startedAt,
+        endedAt: trip.endedAt,
+        wait: Number.isFinite(trip.wait) && trip.wait >= 0 ? trip.wait : null,
+        unpaidMiles: Number.isFinite(trip.unpaidMiles) && trip.unpaidMiles >= 0 ? trip.unpaidMiles : 0,
+        cancelled: trip.cancelled === true,
+        counts: trip.counts === true,
+        place: isSpot(trip.place) ? roundedSpot(trip.place) : undefined
+    };
+};
+
+const cleanOffer = (offer) => {
+    const cleaned = {
+        ...offer,
+        store: typeof offer.store === "string" ? offer.store.slice(0, LONGEST_STORE_NAME) : "",
+        appMinutes: offer.appMinutes > 0 && Number.isFinite(offer.appMinutes) ? offer.appMinutes : null,
+        stops: Number.isInteger(offer.stops) && offer.stops >= NORMAL_STOPS ? offer.stops : NORMAL_STOPS,
+        trip: cleanTrip(offer.trip)
+    };
+
+    if (!["S", "A", "B", "C", "D", "F"].includes(offer.grade)) cleaned.grade = hourlyGrade(offer.hourly ?? 0, offer.perMile ?? 0);
+    if (!Number.isFinite(offer.taxRate)) delete cleaned.taxRate;
+    return cleaned;
+};
+
 const restoreSettingsIfNeeded = (fileSettings) => {
     if (carIsSetUp(loadSettings())) return false;
     if (!isObject(fileSettings) || !carIsSetUp(fileSettings)) return false;
@@ -463,7 +494,7 @@ const restoreFromBackupText = (text) => {
         return;
     }
 
-    const usableOffers = backupData.offers.filter(isUsableOffer);
+    const usableOffers = backupData.offers.filter(isUsableOffer).map(cleanOffer);
     const skippedCount = backupData.offers.length - usableOffers.length;
 
     const savedOffers = loadOffers();

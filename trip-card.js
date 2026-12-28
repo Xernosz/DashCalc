@@ -113,6 +113,7 @@ const undoTap = () => {
     trip[stage.time] = null;
     trip.stage = stage.name;
     delete trip.spots[stage.stop];
+    if (stage.stop === "end") delete trip.gpsMiles;
     delete trip.forgotToEnd;
     if (stage.stop === "end") forget(LAST_DROP_STORAGE_KEY);
     saveTrip(trip);
@@ -138,7 +139,7 @@ const openFinish = (cancelled) => {
     if (trip === null) return;
 
     const minutes = trip.forgotToEnd ? null : minutesOnTrip(trip);
-    const gpsMiles = milesGpsSaw(trip);
+    const gpsMiles = trip.gpsMiles ?? 0;
     const notes = [];
 
     finishingAsCancelled = cancelled;
@@ -298,6 +299,7 @@ const changeGps = async () => {
         const trip = currentTrip();
         if (trip !== null) {
             trip.spots = {};
+            delete trip.gpsMiles;
             saveTrip(trip);
         }
         return;
