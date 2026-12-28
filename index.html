@@ -1007,7 +1007,7 @@
       padding: 24px 22px 0;
       border: 1px solid var(--glass-line);
       border-radius: 22px;
-      background: var(--card-solid);
+      background: var(--bg-2);
       color: var(--paint);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
@@ -1023,10 +1023,141 @@
       text-transform: uppercase;
     }
 
-    .news__from {
-      margin-top: 6px;
+    .news__latest {
+      display: grid;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .news__route {
+      width: 100%;
+      margin-bottom: 6px;
+      border-radius: 14px;
+      background: var(--bg-2);
+      fill: none;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .news__road {
+      stroke: var(--line);
+      stroke-width: 12;
+    }
+
+    .news__line {
+      stroke: var(--red);
+      stroke-width: 5;
+      stroke-dasharray: 100;
+    }
+
+    .news__stop {
+      fill: var(--red);
+    }
+
+    .news__end {
+      fill: var(--bg-2);
+      stroke: var(--red);
+      stroke-width: 5;
+    }
+
+    .news time {
+      color: var(--dim);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .news h3 {
+      font-size: 1.1875rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .news__latest h3 {
+      font: 800 1.75rem/1 var(--display);
+    }
+
+    .news p {
+      color: var(--soft);
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .news__show {
+      display: grid;
+      place-items: center;
+      min-height: 52px;
+      margin-top: 8px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .steps {
+      list-style: none;
+      display: grid;
+      margin-top: 22px;
+      padding: 0;
+    }
+
+    .steps li {
+      position: relative;
+      padding: 0 0 22px 40px;
+      font-weight: 600;
+    }
+
+    .steps li::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 3px;
+      z-index: 1;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .steps li+li::after {
+      content: "";
+      position: absolute;
+      left: 11px;
+      bottom: calc(100% - 12px);
+      width: 4px;
+      height: 100%;
+      background: var(--red);
+    }
+
+    .steps small {
+      display: block;
       color: var(--dim);
       font-size: 0.9375rem;
+      font-weight: 400;
+    }
+
+    .news__before {
+      display: grid;
+      gap: 4px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .news__more {
+      min-height: 48px;
+      margin-top: 6px;
+      color: var(--dim);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .news__more:hover {
+      color: var(--paint);
+    }
+
+    .news__list[hidden] {
+      display: none;
     }
 
     .news__list {
@@ -1056,23 +1187,6 @@
       box-shadow: 0 0 0 4px var(--bg-2);
     }
 
-    .news__list time {
-      color: var(--dim);
-      font-size: 0.8125rem;
-      font-weight: 600;
-    }
-
-    .news__list h3 {
-      font-size: 1.1875rem;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .news__list p {
-      color: var(--soft);
-      font-size: 0.9375rem;
-    }
-
     .news__slight {
       font-style: normal;
       font-weight: 700;
@@ -1083,7 +1197,7 @@
       position: sticky;
       bottom: 0;
       padding: 16px 0 20px;
-      background: var(--card-solid);
+      background: var(--bg-2);
     }
 
     .news__ok {
@@ -1148,6 +1262,16 @@
 
       .news[open] {
         animation: fade 500ms var(--ease-out);
+      }
+
+      .news[open] .news__line {
+        animation: news-drive 1100ms 200ms var(--ease-out) both;
+      }
+
+      @keyframes news-drive {
+        from {
+          stroke-dashoffset: 100;
+        }
       }
 
       .pop {
@@ -1274,7 +1398,7 @@
       <canvas class="hero__map" id="map" aria-hidden="true"></canvas>
       <div class="rider" aria-hidden="true">
         <div class="chip chip--offer"><span class="chip__label">New offer</span><b id="chip-offer">$9.50 &middot; 4.2 mi</b></div>
-        <div class="chip chip--verdict" data-example-grade><span class="chip__grade" id="chip-grade" data-example="grade">B</span><b id="chip-hourly" data-example="hourly">$19.94</b><span class="chip__unit">an hour</span></div>
+        <div class="chip chip--verdict" data-example-grade><span class="chip__grade" id="chip-grade" data-example="grade">A</span><b id="chip-hourly" data-example="hourly">$22.63</b><span class="chip__unit">an hour</span></div>
       </div>
       <div class="hero__shade"></div>
       <button class="hero__pause" id="map-pause" type="button" aria-pressed="false" aria-label="Pause the map" hidden>
@@ -1329,7 +1453,7 @@
         <p class="lines">
           <span>They offer <b class="num">$9.50</b></span>
           <span>for <b class="num">4.2</b> miles.</span>
-          <span>You keep <b class="num" id="drive-keep" data-example="keep">$5.34</b></span>
+          <span>You keep <b class="num" id="drive-keep" data-example="keep">$6.06</b></span>
           <span>in <span data-example="minutes">16 minutes</span>.</span>
         </p>
         <p class="drive__hint" aria-hidden="true">Keep scrolling <svg class="icon">
@@ -1341,16 +1465,16 @@
               <circle class="stamp__track" cx="36" cy="36" r="31" />
               <circle class="stamp__fill" id="drive-ring" cx="36" cy="36" r="31" pathLength="100" stroke-dasharray="66 100" />
             </svg>
-            <span class="stamp__grade" data-example="grade">B</span>
+            <span class="stamp__grade" data-example="grade">A</span>
           </div>
-          <div class="stamp__text"><b id="drive-hourly" data-example="hourly">$19.94</b>an hour<small>Example car: 25 mpg, gas $3.40, Texas</small></div>
+          <div class="stamp__text"><b id="drive-hourly" data-example="hourly">$22.63</b>an hour<small>Example car: 25 mpg, gas $3.40, Texas</small></div>
         </div>
       </div>
     </section>
 
     <section class="block" id="try">
       <h2 class="rise" data-in>Try <em>your</em> offer.</h2>
-      <form class="try" id="try-form" data-grade="B">
+      <form class="try" id="try-form" data-grade="A">
         <div class="field">
           <label for="try-pay">They pay</label>
           <input id="try-pay" name="tryPay" type="text" inputmode="decimal" autocomplete="off" value="9.50">
@@ -1360,9 +1484,9 @@
           <input id="try-miles" name="tryMiles" type="text" inputmode="decimal" autocomplete="off" value="4.2">
         </div>
         <div class="result tilt" data-in aria-live="polite">
-          <div class="result__grade" id="try-grade">B</div>
+          <div class="result__grade" id="try-grade">A</div>
           <div>
-            <div class="result__big" id="try-hourly" data-example="hourly">$19.94</div>
+            <div class="result__big" id="try-hourly" data-example="hourly">$22.63</div>
             <div class="result__sub">an hour, after gas, wear and taxes</div>
           </div>
         </div>
@@ -1380,14 +1504,26 @@
           </svg><b data-example="gas">$0.57</b><span>Gas</span></div>
         <div class="cost tilt" data-in="0.18"><svg class="icon" aria-hidden="true">
             <use href="icons/ui.svg#wrench" />
-          </svg><b data-example="wear">$2.62</b><span>Wear on your car</span></div>
+          </svg><b data-example="wear">$1.97</b><span>Wear on your car</span></div>
         <div class="cost tilt" data-in><svg class="icon" aria-hidden="true">
             <use href="icons/ui.svg#receipt" />
-          </svg><b data-example="tax">$0.97</b><span>Save for taxes</span></div>
+          </svg><b data-example="tax">$0.89</b><span>Save for taxes</span></div>
         <div class="cost tilt" data-in="0.18"><svg class="icon" aria-hidden="true">
             <use href="icons/ui.svg#clock" />
           </svg><b data-example="min">16 min</b><span>Your time</span></div>
       </div>
+    </section>
+
+    <section class="block" id="true-trip">
+      <h2 class="rise" data-in>Took it? See what it <em>really paid.</em></h2>
+      <p class="rise" data-in>True Trip times the order while you drive it. Four taps, all while you’re parked.</p>
+      <ol class="steps">
+        <li>Take it</li>
+        <li>I’m at the store</li>
+        <li>I got the food</li>
+        <li>Delivered<small>Then you see your real hourly, and DashCalc remembers how long that store made you wait.</small></li>
+      </ol>
+      <a class="cta" href="calculator.html#practice">Try a practice order</a>
     </section>
 
     <section class="block">
@@ -1448,11 +1584,30 @@
 
   <dialog class="news" id="news" aria-labelledby="news-title">
     <h2 id="news-title">What’s new?</h2>
-    <p class="news__from">Announcements from the dev - <i>Xernosz</i></p>
-    <ul class="news__list">
+    <article class="news__latest">
+      <svg class="news__route" viewBox="0 0 320 64" aria-hidden="true">
+        <path class="news__road" d="M22 46H118V18H214V46H298" />
+        <path class="news__line" pathLength="100" d="M22 46H118V18H214V46H298" />
+        <circle class="news__stop" cx="22" cy="46" r="7" />
+        <circle class="news__stop" cx="118" cy="18" r="7" />
+        <circle class="news__stop" cx="214" cy="46" r="7" />
+        <circle class="news__end" cx="298" cy="46" r="9" />
+      </svg>
+      <time datetime="2026-12-28">Dec 28th, 2026</time>
+      <h3>Say hi to True Trip</h3>
+      <p>Take an offer, then tap as you go. DashCalc times it, shows what it really paid, and learns which stores are slow.</p>
+      <a class="news__show" href="calculator.html#practice">Show me how</a>
+    </article>
+    <article class="news__before">
+      <time datetime="2026-12-28">Dec 28th, 2026</time>
+      <h3>Fairer grades</h3>
+      <p>Your mpg and gas price count for real now, so grades may look different.</p>
+    </article>
+    <button class="news__more" id="news-more" type="button" aria-expanded="false" aria-controls="news-history">See all updates</button>
+    <ul class="news__list" id="news-history" hidden>
       <li>
         <time datetime="2026-09-28">Sep 28th, 2026</time>
-        <h3><b>DashCalc v1.0.0</b></h3>
+        <h3>DashCalc v1.0.0</h3>
         <p>We have left the beta stages! If you used the old UI you can definitely tell we got a <em
             class="news__slight">“slight”</em> makeover!</p>
       </li>
@@ -1471,8 +1626,8 @@
   </dialog>
 
   <script src="counter.js?v=3"></script>
-  <script src="shared.js?v=3"></script>
-  <script src="front.js?v=4"></script>
+  <script src="shared.js?v=5"></script>
+  <script src="front.js?v=5"></script>
 </body>
 
 </html>

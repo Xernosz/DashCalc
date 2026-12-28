@@ -18,7 +18,12 @@ const calculatorBody = document.getElementById("calc-body");
 
 const payBox = document.getElementById("offer-pay");
 const milesBox = document.getElementById("offer-miles");
-const farTripBox = document.getElementById("far-trip");
+const appMinutesBox = document.getElementById("offer-minutes");
+const stopsBox = document.getElementById("offer-stops");
+const storeBox = document.getElementById("offer-store");
+const storeList = document.getElementById("store-list");
+const storeNote = document.getElementById("store-note");
+const timeNote = document.getElementById("time-note");
 const nothingTypedYetCard = document.getElementById("verdict-empty");
 const answerCard = document.getElementById("verdict-body");
 const verdictCard = document.getElementById("verdict");
@@ -32,6 +37,7 @@ const factKeep = document.getElementById("fact-keep");
 const factTime = document.getElementById("fact-time");
 const factCosts = document.getElementById("fact-costs");
 
+const mathPerMile = document.getElementById("math-permile");
 const mathPay = document.getElementById("math-pay");
 const mathGas = document.getElementById("math-gas");
 const mathWear = document.getElementById("math-wear");
@@ -64,9 +70,10 @@ const payNeededToHit = (miles, goalHourly, car) => {
     const wear = wearAndTearCostFor(miles, car);
     const deduction = mileageDeductionFor(miles, car);
     const keepWanted = goalHourly * hours;
-    const pay = (keepWanted + gas + wear - deduction * car.taxRate) / (1 - car.taxRate);
+    const payBeforeTax = keepWanted + gas + wear;
+    if (payBeforeTax <= deduction) return payBeforeTax;
 
-    return Math.max(0, pay);
+    return (payBeforeTax - deduction * car.taxRate) / (1 - car.taxRate);
 };
 
 const readTypedOffer = () => {
@@ -77,7 +84,44 @@ const readTypedOffer = () => {
     const milesAreUsable = milesBox.value.trim() !== "" && Number.isFinite(miles) && miles > 0;
 
     if (!payIsUsable || !milesAreUsable) return null;
-    return { pay: pay, miles: miles, farTrip: farTripBox.checked };
+
+    const appMinutes = Number(appMinutesBox.value);
+    const stops = Math.round(Number(stopsBox.value));
+
+    return {
+        pay: pay,
+        miles: miles,
+        appMinutes: appMinutes > 0 && appMinutes <= LONGEST_TRIP_MINUTES * 2 ? appMinutes : null,
+        stops: stops >= NORMAL_STOPS && stops <= 20 ? stops : NORMAL_STOPS,
+        store: storeBox.value.trim()
+    };
+};
+
+let habits = null;
+
+const refreshHabits = () => {
+    const settings = loadSettings();
+    const offers = offersNotDeleted();
+
+    habits = carIsSetUp(settings) ? learnHabits(offers, carFrom(settings, new Date())) : null;
+    storeList.replaceChildren(...knownStores(offers).map((store) => new Option(store.name, store.name)));
+};
+
+const showStoreNote = () => {
+    const known = learnStoreWait(habits, storeBox.value);
+    storeNote.hidden = known.visits === 0;
+    storeNote.textContent = "You usually wait about " + Math.round(known.minutes) + " min here (" +
+        (known.visits === 1 ? "1 visit" : known.visits + " visits") + ").";
+};
+
+const showTimeNote = (offer) => {
+    timeNote.hidden = offer.appMinutes === null;
+    if (offer.appMinutes === null) return;
+
+    const source = habits.trips.length === 0 ? "your setup" :
+        habits.trips.length === 1 ? "your 1 timed trip" : "your " + habits.trips.length + " timed trips";
+    timeNote.textContent = "The app says " + Math.round(offer.appMinutes) + " min. We used " +
+        Math.round(offer.minutes) + ", going by " + source + ".";
 };
 
 let offerOnScreen = null;
@@ -85,12 +129,13 @@ let offerOnScreen = null;
 const showNothingTypedYet = () => {
     offerOnScreen = null;
     nothingTypedYetCard.hidden = false;
+    timeNote.hidden = true;
     answerCard.hidden = true;
     verdictCard.dataset.grade = "";
     verdictCard.style.setProperty("--fill", "0%");
     hourlyReadout.dataset.grade = "";
     perMileReadout.dataset.grade = "";
-    document.dispatchEvent(new CustomEvent("offerchange", { detail: null }));
+    if (!practicing) document.dispatchEvent(new CustomEvent("offerchange", { detail: null }));
 };
 
 const showOffer = (offer) => {
@@ -117,16 +162,19 @@ const showOffer = (offer) => {
     factCosts.textContent = money(offer.gas + offer.wear + offer.tax);
 
     mathPay.textContent = money(offer.pay);
+    mathPerMile.textContent = money(offer.pay / offer.miles);
     mathGas.textContent = money(offer.gas);
     mathWear.textContent = money(offer.wear);
     mathTax.textContent = money(offer.tax);
     mathKeep.textContent = money(offer.keep);
-    document.dispatchEvent(new CustomEvent("offerchange", { detail: offer }));
+    showTimeNote(offer);
+    if (!practicing) document.dispatchEvent(new CustomEvent("offerchange", { detail: offer }));
 };
 
 const updateVerdict = () => {
     const settings = loadSettings();
     const carIsReady = carIsSetUp(settings);
+    if (carIsReady && habits === null) refreshHabits();
     const typed = readTypedOffer();
 
     noSetupCard.hidden = carIsReady;
@@ -136,8 +184,11 @@ const updateVerdict = () => {
     if (!carIsReady || typed === null) {
         showNothingTypedYet();
     } else {
-        showOffer(evaluateOffer(typed.pay, typed.miles, typed.farTrip, carFrom(settings, new Date())));
+        const minutes = estimateMinutes(typed, habits);
+        showOffer({ ...typed, ...evaluateOffer(typed.pay, typed.miles, false, habits.car, minutes) });
     }
+
+    if (carIsReady) showStoreNote();
 
     if (carIsReady && cheatSheetOverlay.open) {
         fillCheatSheet();
@@ -155,12 +206,14 @@ const refreshTodayBar = () => {
     todayPerMile.dataset.grade = perMileGrade(totals.hourly, totals.perMile);
 };
 
-const clearForm = () => {
+const clearForm = (keepTyping) => {
     payBox.value = "";
     milesBox.value = "";
-    farTripBox.checked = false;
+    appMinutesBox.value = "";
+    stopsBox.value = "";
+    storeBox.value = "";
     updateVerdict();
-    payBox.focus();
+    if (keepTyping) payBox.focus();
 };
 
 const offerCanBeSaved = (offer) => {
@@ -168,41 +221,52 @@ const offerCanBeSaved = (offer) => {
 };
 
 const logOffer = (took) => {
+    let savedId = null;
+
     if (offerCanBeSaved(offerOnScreen)) {
+        const id = newOfferId();
         const saved = addOffer({
-            v: 2,
-            id: newOfferId(),
+            v: 3,
+            id: id,
             at: new Date().toISOString(),
             took: took,
             pay: offerOnScreen.pay,
             miles: offerOnScreen.miles,
             farTrip: offerOnScreen.farTrip,
+            appMinutes: offerOnScreen.appMinutes,
+            stops: offerOnScreen.stops,
+            store: offerOnScreen.store,
             minutes: offerOnScreen.minutes,
             gas: offerOnScreen.gas,
             wear: offerOnScreen.wear,
             tax: offerOnScreen.tax,
+            taxRate: habits.car.taxRate,
             keep: offerOnScreen.keep,
             hourly: offerOnScreen.hourly,
             perMile: offerOnScreen.perMile,
             grade: offerOnScreen.grade
         });
 
-        if (!saved) {
+        if (saved) {
+            savedId = id;
+            refreshHabits();
+        } else {
             window.alert("Couldn’t save that one. Your phone’s storage might be full.");
         }
 
         refreshTodayBar();
     }
 
-    clearForm();
+    clearForm(savedId === null || !took);
+    return savedId;
 };
 
 let cheatSheetGoalHourly = GOOD_HOURLY;
 
 const fillCheatSheet = () => {
     const settings = loadSettings();
-    const car = carFrom(settings, new Date());
-    const milesYouTyped = Math.round(milesDriven(Number(milesBox.value), farTripBox.checked));
+    const car = habits.car;
+    const milesYouTyped = Math.round(Number(milesBox.value));
 
     cheatSheetRows.forEach((row) => {
         const miles = Number(row.dataset.miles);
@@ -228,8 +292,8 @@ const fillCheatSheet = () => {
         (settings.mpg || "?") + " mpg",
         "$" + (Number(settings.gasPrice) || 0).toFixed(2) + " /gal",
         settings.homeState || "?",
-        (settings.typicalWait || "0") + " min wait",
-        (settings.avgSpeed || "?") + " mph"
+        Math.round(car.waitMinutes) + " min wait",
+        Math.round(car.speedMph) + " mph"
     ];
 
     cheatSheetChips.forEach((chip, index) => {
@@ -264,10 +328,17 @@ const moveToMilesOnEnter = (event) => {
     }
 };
 
+const moveToStoreOnEnter = (event) => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        storeBox.focus();
+    }
+};
+
 const closeKeyboardOnEnter = (event) => {
     if (event.key === "Enter") {
         event.preventDefault();
-        milesBox.blur();
+        event.target.blur();
     }
 };
 
@@ -275,10 +346,17 @@ payBox.addEventListener("input", updateVerdict);
 payBox.addEventListener("keydown", moveToMilesOnEnter);
 milesBox.addEventListener("input", updateVerdict);
 milesBox.addEventListener("keydown", closeKeyboardOnEnter);
-farTripBox.addEventListener("change", updateVerdict);
+
+for (const box of [appMinutesBox, stopsBox, storeBox]) {
+    box.addEventListener("input", updateVerdict);
+}
+
+appMinutesBox.addEventListener("keydown", moveToStoreOnEnter);
+stopsBox.addEventListener("keydown", moveToStoreOnEnter);
+storeBox.addEventListener("keydown", closeKeyboardOnEnter);
 
 skipButton.addEventListener("click", () => logOffer(false));
-takeButton.addEventListener("click", () => logOffer(true));
+takeButton.addEventListener("click", () => takeOffer());
 
 cheatSheetButton.addEventListener("click", openCheatSheet);
 cheatSheetCloseButton.addEventListener("click", closeCheatSheet);
@@ -297,6 +375,7 @@ greatButton.addEventListener("click", () => setCheatSheetGoal(GREAT_HOURLY, grea
 
 window.addEventListener("pageshow", (event) => {
     if (event.persisted) {
+        habits = null;
         updateVerdict();
         refreshTodayBar();
     }

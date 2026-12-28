@@ -132,12 +132,15 @@ const buildEntry = (offer) => {
     metaLine.className = "entry__meta";
     metaLine.append(spanWith("entry__tag " + (offer.took ? "entry__tag--took" : "entry__tag--skipped"),
         offer.took ? "Took" : "Skipped"));
+    if (offer.trip) metaLine.append(spanWith("entry__tag entry__tag--timed", offer.trip.cancelled ? "Cancelled" : "Timed"));
     if (offer.farTrip) metaLine.append(spanWith("entry__tag entry__tag--far", "Far trip"));
     metaLine.append(stamp);
 
     const details = document.createElement("div");
     details.className = "entry__main";
-    details.append(topLine, rateLine, metaLine);
+    details.append(topLine);
+    if (offer.store) details.append(spanWith("entry__store", offer.store));
+    details.append(rateLine, metaLine);
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "entry__del";
@@ -161,7 +164,69 @@ const buildEntry = (offer) => {
     return entry;
 };
 
+const SLOW_STORES_SHOWN = 5;
+
+const showShift = (offers) => {
+    const shift = realShift(offers);
+    const row = document.getElementById("shift-row");
+    row.hidden = shift.betweenMinutes <= 0;
+    if (row.hidden) return;
+
+    let note = Math.round(shift.betweenMinutes) + " min between " + shift.trips + " timed trips";
+    if (shift.unpaidMiles >= 0.1) note += ", and about " + shift.unpaidMiles.toFixed(1) + " unpaid miles";
+    document.getElementById("shift-hourly").textContent = money(shift.hourly);
+    document.getElementById("shift-note").textContent = note + ".";
+};
+
+const showYear = (offers) => {
+    const year = new Date().getFullYear();
+    const taken = offers.filter((offer) => offer.took && new Date(offer.at).getFullYear() === year && offer.miles > 0);
+    const miles = addUpMilesDriven(taken);
+    const taxBreak = taken.reduce((total, offer) => {
+        return total + milesDriven(offer.miles, offer.farTrip) * irsCentsPerMileOn(new Date(offer.at)) / 100;
+    }, 0);
+
+    document.getElementById("year-row").hidden = miles === 0;
+    document.getElementById("year-label").textContent = "Miles in " + year;
+    document.getElementById("year-miles").textContent = miles.toFixed(1);
+    document.getElementById("year-note").textContent = "Could take about " + money(taxBreak) + " off the pay you owe taxes on.";
+};
+
+const showStores = (offers) => {
+    const slowest = knownStores(offers)
+        .filter((store) => store.waits.length > 0)
+        .map((store) => ({ name: store.name, visits: store.waits.length, wait: averageWithStart(0, 0, store.waits) }))
+        .sort((a, b) => b.wait - a.wait)
+        .slice(0, SLOW_STORES_SHOWN);
+
+    document.getElementById("stores").hidden = slowest.length === 0;
+    document.getElementById("store-rows").replaceChildren(...slowest.map((store) => {
+        const visits = document.createElement("small");
+        visits.textContent = store.visits === 1 ? "1 visit" : store.visits + " visits";
+        const label = spanWith("tally__label", store.name);
+        label.append(visits);
+
+        const wait = document.createElement("b");
+        wait.textContent = Math.round(store.wait);
+        const value = spanWith("tally__value", "");
+        value.append(wait, " min wait");
+
+        const row = document.createElement("div");
+        row.className = "tally__row";
+        row.append(label, value);
+        return row;
+    }));
+};
+
+const showTally = (offers) => {
+    showShift(offers);
+    showYear(offers);
+    showStores(offers);
+    document.getElementById("tally").hidden = document.getElementById("shift-row").hidden && document.getElementById("year-row").hidden;
+};
+
 const showTotals = (offers) => {
+    showTally(offers);
     const totals = summarizeOffers(offers);
 
     sumTook.textContent = totals.took;
@@ -303,7 +368,7 @@ backupJsonButton.addEventListener("click", () => {
 
 const CSV_HEADER = [
     "date", "time", "took or skipped", "pay", "miles", "far trip",
-    "miles driven", "minutes", "$ an hour", "$ a mile", "grade"
+    "miles driven", "minutes", "$ an hour", "$ a mile", "grade", "store", "timed", "store wait"
 ];
 
 const twoDigits = (number) => {
@@ -316,6 +381,11 @@ const localDate = (moment) => {
 
 const numberOrEmpty = (value, places) => {
     return Number.isFinite(value) ? value.toFixed(places) : "";
+};
+
+const csvText = (text) => {
+    const safe = String(text ?? "").replace(/^[=+\-@\t\r]/, "'$&");
+    return safe === "" ? "" : "\"" + safe.replaceAll("\"", "\"\"") + "\"";
 };
 
 const csvRowFor = (offer) => {
@@ -336,7 +406,10 @@ const csvRowFor = (offer) => {
         numberOrEmpty(offer.minutes, 1),
         numberOrEmpty(offer.hourly, 2),
         numberOrEmpty(perMileOf(offer), 2),
-        offer.grade ?? ""
+        offer.grade ?? "",
+        csvText(offer.store),
+        offer.trip ? "yes" : "no",
+        numberOrEmpty(offer.trip?.wait, 1)
     ];
 };
 

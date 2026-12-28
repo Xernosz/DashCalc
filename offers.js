@@ -43,6 +43,50 @@ const restoreOffer = (id) => {
     saveOffers(offers);
 };
 
+const carBehind = (offer, settings) => {
+    const day = new Date(offer.at);
+    const carNow = carFrom(settings, day);
+    const driven = milesDriven(offer.miles, offer.farTrip);
+    if (!(driven > 0) || !Number.isFinite(offer.gas) || !Number.isFinite(offer.wear)) return carNow;
+
+    const taxedPay = offer.pay - mileageDeductionFor(driven, carNow);
+    const taxRateThen = offer.tax > 0 && taxedPay > 0.01 ? offer.tax / taxedPay : carNow.taxRate;
+
+    return {
+        ...carNow,
+        gasPricePerGallon: offer.gas / driven,
+        milesPerGallon: 1,
+        wearCentsPerMile: offer.wear / driven * 100,
+        taxRate: offer.taxRate ?? taxRateThen
+    };
+};
+
+const repriceOffer = (offer, changes, minutes, settings) => {
+    const car = carBehind(offer, settings);
+    const redone = evaluateOffer(changes.pay ?? offer.pay, changes.miles ?? offer.miles, offer.farTrip, car, minutes);
+
+    offer.pay = redone.pay;
+    offer.miles = redone.miles;
+    offer.minutes = redone.minutes;
+    offer.gas = redone.gas;
+    offer.wear = redone.wear;
+    offer.tax = redone.tax;
+    offer.taxRate = car.taxRate;
+    offer.keep = redone.keep;
+    offer.hourly = redone.hourly;
+    offer.perMile = redone.perMile;
+    offer.grade = redone.grade;
+};
+
+const minutesAfterEdit = (offer, newMiles, settings) => {
+    if (!Number.isFinite(offer.minutes) || !Number.isFinite(offer.miles)) return undefined;
+    if (offer.trip) return offer.minutes;
+
+    const extraMiles = milesDriven(newMiles, offer.farTrip) - milesDriven(offer.miles, offer.farTrip);
+    const extraMinutes = extraMiles / Number(settings.avgSpeed) * 60;
+    return Math.max(offer.minutes + extraMinutes, SHORTEST_POSSIBLE_TRIP_MINUTES);
+};
+
 const updateOfferField = (id, field, value) => {
     const settings = loadSettings();
     if (!carIsSetUp(settings)) return;
@@ -51,19 +95,8 @@ const updateOfferField = (id, field, value) => {
     const offer = offers.find((offer) => offer.id === id);
     if (offer === undefined) return;
 
-    offer[field] = value;
-
-    const redone = evaluateOffer(offer.pay, offer.miles, offer.farTrip, carFrom(settings, new Date(offer.at)));
-
-    offer.minutes = redone.minutes;
-    offer.gas = redone.gas;
-    offer.wear = redone.wear;
-    offer.tax = redone.tax;
-    offer.keep = redone.keep;
-    offer.hourly = redone.hourly;
-    offer.perMile = redone.perMile;
-    offer.grade = redone.grade;
-
+    const minutes = field === "miles" ? minutesAfterEdit(offer, value, settings) : offer.minutes ?? undefined;
+    repriceOffer(offer, { [field]: value }, minutes, settings);
     saveOffers(offers);
 };
 

@@ -141,6 +141,71 @@
       color: var(--text-mute);
     }
 
+    .tally {
+      padding: 4px 16px;
+    }
+
+    .tally[hidden],
+    .tally__row[hidden] {
+      display: none;
+    }
+
+    .tally__title {
+      padding: 14px 0 6px;
+      font: 800 1.4rem/1 var(--font-num);
+      text-transform: uppercase;
+    }
+
+    .tally__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 60px;
+      padding: 10px 0;
+    }
+
+    .tally__row+.tally__row {
+      border-top: 1px solid var(--line);
+    }
+
+    .tally__label {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 600;
+    }
+
+    .tally__label small {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--text-dim);
+    }
+
+    .tally__value {
+      flex: none;
+      font-size: 0.875rem;
+      color: var(--text-dim);
+    }
+
+    .tally__value b {
+      font: 700 1.5rem/1 var(--font-num);
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .entry__store {
+      overflow-wrap: anywhere;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .entry__tag--timed {
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
     .listhead {
       display: flex;
       justify-content: space-between;
@@ -605,6 +670,22 @@
         </div>
       </section>
 
+      <section class="card tally" id="tally" aria-label="Your real numbers" hidden>
+        <div class="tally__row" id="shift-row">
+          <span class="tally__label">Counting time between orders<small id="shift-note"></small></span>
+          <span class="tally__value"><b id="shift-hourly">&mdash;</b> an hour</span>
+        </div>
+        <div class="tally__row" id="year-row">
+          <span class="tally__label"><span id="year-label">Miles this year</span><small id="year-note"></small></span>
+          <span class="tally__value"><b id="year-miles">&mdash;</b> mi</span>
+        </div>
+      </section>
+
+      <section class="card tally" id="stores" aria-labelledby="stores-title" hidden>
+        <h2 class="tally__title" id="stores-title">Slowest stores</h2>
+        <div id="store-rows"></div>
+      </section>
+
       <div class="listhead">
         <h2 class="listhead__title">Every dash</h2>
         <span class="listhead__count" id="entry-count"></span>
@@ -675,9 +756,10 @@
   </dialog>
 
   <script src="counter.js?v=3"></script>
-  <script src="shared.js?v=3"></script>
-  <script src="offers.js?v=3"></script>
-  <script src="journal.js?v=4"></script>
+  <script src="shared.js?v=5"></script>
+  <script src="offers.js?v=5"></script>
+  <script src="trips.js?v=5"></script>
+  <script src="journal.js?v=5"></script>
 </body>
 
 </html>
