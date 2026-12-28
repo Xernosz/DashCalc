@@ -23,8 +23,8 @@ You can add the site to your phone's home screen as a shortcut for quicker acces
 
 | The delivery app shows | DashCalc says |
 | --- | --- |
-| $4.25 for 6.1 miles | F: you lose $1.09 an hour |
-| $11.00 for 3.4 miles | A: you keep $29.50 an hour |
+| $4.25 for 6.1 miles | F: you keep $1.61 an hour |
+| $11.00 for 3.4 miles | A: you keep $32.84 an hour |
 
 > [!IMPORTANT]
 > Please don't use the app while you are operating a vehicle, pull over, your safety means everything to us. All calculations are estimates and cannot be used one-to-one for tax purposes.
@@ -37,6 +37,20 @@ You can add the site to your phone's home screen as a shortcut for quicker acces
 4. Shows the true pay
 5. What's left per hour becomes a grade: ![S](https://img.shields.io/badge/S-FFC21A?style=flat-square) ![A](https://img.shields.io/badge/A-3FBF89?style=flat-square) ![B](https://img.shields.io/badge/B-63C463?style=flat-square) ![C](https://img.shields.io/badge/C-E0A93C?style=flat-square) ![D](https://img.shields.io/badge/D-E8834A?style=flat-square) ![F](https://img.shields.io/badge/F-E96A5E?style=flat-square)
 
+Those numbers are for a 25 mpg car in Texas with gas at $3.40. Yours will be different.
+
+## True Trip
+
+The grade is a guess until you drive it. True Trip gives you the real number.
+
+1. Tap **Take it** on an offer
+2. Tap again when you get to the store, when you have the food, and when it's delivered
+3. Fix the pay if the tip changed, then save
+
+You get what that order actually paid you an hour. DashCalc also remembers how long each store made you wait, and uses your own trips to guess better next time. There's a practice order in the calculator if you want to try it first.
+
+GPS is optional and off by default. It only checks where you are when you tap, and it stays on your phone.
+
 ## What it will never do
 
 - **We don't access your delivery accounts.** These apps have policies against it, and don't have any API for us to use and grab your offers from, until something like that is released, gotta type em in manually.
@@ -47,6 +61,7 @@ You can add the site to your phone's home screen as a shortcut for quicker acces
 
 <p>
   <img src="screenshots/front.png" width="220" alt="Our redesigned front page">
+  <img src="screenshots/trip.png" width="220" alt="Timing an order with True Trip">
   <img src="screenshots/journal.png" width="220" alt="Where saved offers go">
   <img src="screenshots/setup.png" width="220" alt="The page to input driver information">
 </p>
