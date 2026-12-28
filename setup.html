@@ -499,6 +499,14 @@
               <span><span class="readout__value" id="gas-cost-per-mile">&mdash;</span> <span class="readout__unit">a mile</span></span>
             </div>
           </div>
+          <div class="field">
+            <label class="field__label" for="wear-cents">Wear on your car</label>
+            <p class="field__help">Tires, oil, repairs, and the value your car loses. Leave it empty and we use 47¢. Is your car old and paid off? Go lower. Upkeep alone runs about 12¢.</p>
+            <div class="field__control">
+              <input class="field__input" id="wear-cents" name="wearCents" type="number" inputmode="decimal" step="any" min="0" max="200" autocomplete="off" placeholder="47">
+              <span class="field__unit">¢ a mile</span>
+            </div>
+          </div>
         </section>
 
         <section class="card" aria-labelledby="card-taxes">
@@ -508,7 +516,7 @@
           </div>
           <div class="field">
             <label class="field__label" for="home-state">Home state</label>
-            <p class="field__help">Everyone pays 15.3% self-employment tax. Your state adds its own.</p>
+            <p class="field__help">Everyone pays 15.3% self-employment tax on most of what they make. Your state adds its own.</p>
             <div class="field__control field__control--select">
               <select class="field__input" id="home-state" name="homeState" required>
                 <option value="" disabled selected>Select your state</option>
@@ -603,6 +611,28 @@
           <p class="field__help">Rough averages are fine. Wait is from pulling up to food in hand. Speed is door to door.</p>
         </section>
 
+        <section class="card" id="learned" aria-labelledby="card-learned" hidden>
+          <div class="card__head">
+            <svg class="icon" aria-hidden="true"><use href="icons/ui.svg#road-horizon" /></svg>
+            <h2 class="card__title" id="card-learned">What we learned</h2>
+          </div>
+          <p class="field__help" id="learned-from"></p>
+          <div class="readout">
+            <div class="readout__row">
+              <span class="readout__label">Your real speed</span>
+              <span><span class="readout__value" id="learned-speed">&mdash;</span> <span class="readout__unit">mph</span></span>
+            </div>
+            <div class="readout__row">
+              <span class="readout__label">Your real wait at stores</span>
+              <span><span class="readout__value" id="learned-wait">&mdash;</span> <span class="readout__unit">min</span></span>
+            </div>
+            <div class="readout__row" id="learned-app-row">
+              <span class="readout__label">When the app says 30 min</span>
+              <span><span class="readout__value" id="learned-app">&mdash;</span> <span class="readout__unit">min for real</span></span>
+            </div>
+          </div>
+        </section>
+
         <div class="go">
           <a class="btn btn--go" href="calculator.html">Go to the calculator <svg class="icon" aria-hidden="true"><use href="icons/ui.svg#arrow-right" /></svg></a>
           <p class="privacy"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#lock-simple" /></svg>No ads, no account. Your offers never leave your phone.</p>
@@ -647,8 +677,10 @@
   </dialog>
 
   <script src="counter.js?v=3"></script>
-  <script src="shared.js?v=3"></script>
-  <script src="setup.js?v=3"></script>
+  <script src="shared.js?v=5"></script>
+  <script src="offers.js?v=5"></script>
+  <script src="trips.js?v=5"></script>
+  <script src="setup.js?v=5"></script>
 </body>
 
 </html>

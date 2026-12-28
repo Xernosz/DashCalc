@@ -334,7 +334,7 @@
 
     .entry-card {
       display: grid;
-      gap: 4px;
+      gap: 12px;
       padding: 16px;
     }
 
@@ -399,6 +399,314 @@
       font-weight: 600;
       font-size: 0.9375rem;
       color: var(--text-dim);
+    }
+
+    .extras {
+      display: grid;
+      gap: 12px;
+    }
+
+    .invite {
+      display: grid;
+      gap: 6px;
+      padding: 18px 16px 10px;
+      box-shadow: var(--lift);
+    }
+
+    .invite[hidden],
+    .tour[hidden],
+    .tour__next[hidden],
+    .tour__quit[hidden] {
+      display: none;
+    }
+
+    .invite h2 {
+      font: 800 1.6rem/1 var(--font-num);
+    }
+
+    .invite p {
+      color: var(--text-dim);
+    }
+
+    .invite .btn {
+      margin-top: 8px;
+    }
+
+    .invite .trip__link {
+      justify-self: center;
+    }
+
+    .tour {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .tour__shade {
+      position: fixed;
+      background: rgba(0, 0, 0, 0.72);
+      pointer-events: auto;
+    }
+
+    .tour__light {
+      position: fixed;
+      border-radius: 18px;
+      box-shadow: 0 0 0 3px #FFFFFF;
+    }
+
+    .tour--look .tour__light {
+      pointer-events: auto;
+    }
+
+    .tour__bubble {
+      position: fixed;
+      width: min(340px, calc(100vw - 24px));
+      padding: 16px 16px 8px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      color: #121417;
+      pointer-events: auto;
+    }
+
+    .tour__bubble::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--point) - 8px);
+      width: 16px;
+      height: 16px;
+      background: #FFFFFF;
+      transform: rotate(45deg);
+    }
+
+    .tour__bubble[data-side="below"]::before {
+      top: -7px;
+    }
+
+    .tour__bubble[data-side="above"]::before {
+      bottom: -7px;
+    }
+
+    .tour__text {
+      position: relative;
+      font-size: 1.1875rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .tour__row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 60px;
+    }
+
+    .tour__count {
+      margin-right: auto;
+      font-size: 0.875rem;
+      color: #595F67;
+    }
+
+    .tour__quit,
+    .tour__next {
+      min-height: 48px;
+      padding: 0 16px;
+      font-weight: 700;
+    }
+
+    .tour__quit {
+      color: #454A52;
+    }
+
+    .tour__next {
+      border-radius: 14px;
+      background: #D8260B;
+      color: #FFFFFF;
+    }
+
+    .tour :focus-visible {
+      outline-color: #121417;
+    }
+
+    .ask--small .ask__control {
+      min-height: 60px;
+    }
+
+    .ask--small .ask__input {
+      font: 600 1.25rem/1.2 var(--font-num);
+    }
+
+    .ask__note {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      color: var(--text-dim);
+    }
+
+    .time-note {
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      color: var(--text-dim);
+    }
+
+    .ask__note[hidden],
+    .time-note[hidden],
+    .trip[hidden],
+    .trip-result:empty,
+    .finish__problem:empty {
+      display: none;
+    }
+
+    .trip {
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+      box-shadow: var(--lift);
+    }
+
+    .trip__head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto 44px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .trip__title {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font: 800 1.6rem/1 var(--font-num);
+    }
+
+    .trip__clock {
+      flex: none;
+      font: 700 1.6rem/1 var(--font-num);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-dim);
+    }
+
+    .route {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      list-style: none;
+    }
+
+    .route__stop {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 2px;
+      padding-top: 28px;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-mute);
+    }
+
+    .route__stop::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      z-index: 1;
+      width: 20px;
+      height: 20px;
+      border: 4px solid var(--line-2);
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    .route__stop+.route__stop::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      right: 50%;
+      width: 100%;
+      height: 6px;
+      background: var(--line-2);
+    }
+
+    .route__stop[data-state="done"]::before {
+      border-color: var(--red);
+      background: var(--red);
+    }
+
+    .route__stop[data-state="done"]::after,
+    .route__stop[data-state="missed"]::after,
+    .route__stop[data-state="next"]::after {
+      background: var(--red);
+    }
+
+    .route__stop[data-state="next"]::before,
+    .route__stop[data-state="missed"]::before {
+      border-color: var(--red);
+    }
+
+    .route__stop[data-state="next"] .route__name {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .route__time {
+      min-height: 1.2em;
+      font: 600 0.9375rem/1.2 var(--font-num);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-dim);
+    }
+
+    .trip__next {
+      min-height: 68px;
+      font-size: 1.25rem;
+    }
+
+    .trip__links {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px 8px;
+    }
+
+    .trip__link {
+      min-height: 48px;
+      padding: 0 6px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .trip__link[hidden] {
+      display: none;
+    }
+
+    .trip__gps {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .trip__safe {
+      font-size: 0.875rem;
+      color: var(--text-mute);
+    }
+
+    .trip-result {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--g-tint);
+      font-weight: 700;
+    }
+
+    .finish__problem {
+      font-weight: 600;
+      color: var(--red-ink);
+    }
+
+    .sheet__body--end {
+      padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #finish .sheet__body {
+      padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
     }
 
     .facts {
@@ -811,6 +1119,44 @@
         <a class="btn btn--go" href="setup.html">Go to setup <svg class="icon" aria-hidden="true"><use href="icons/ui.svg#arrow-right" /></svg></a>
       </section>
 
+      <section class="card invite" id="practice-invite" aria-labelledby="practice-title" hidden>
+        <h2 id="practice-title">Try a practice order</h2>
+        <p>True Trip times your orders and shows what they really paid. It takes about a minute to learn.</p>
+        <button class="btn btn--go" id="practice-start" type="button">Show me how</button>
+        <button class="trip__link" id="practice-skip" type="button">Not now</button>
+      </section>
+
+      <section class="card trip" id="trip" aria-labelledby="trip-title" hidden>
+        <div class="trip__head">
+          <h2 class="trip__title" id="trip-title">On a trip</h2>
+          <span class="trip__clock" id="trip-clock">0 min</span>
+          <button class="sheet__close" id="trip-stop" type="button" aria-label="Stop timing this trip"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#x" /></svg></button>
+        </div>
+        <ol class="route" id="trip-route">
+          <li class="route__stop" data-stop="start"><span class="route__name">Took it</span><time class="route__time"></time></li>
+          <li class="route__stop" data-stop="store"><span class="route__name">Store</span><time class="route__time"></time></li>
+          <li class="route__stop" data-stop="food"><span class="route__name">Got food</span><time class="route__time"></time></li>
+          <li class="route__stop" data-stop="end"><span class="route__name">Delivered</span><time class="route__time"></time></li>
+        </ol>
+        <button class="btn btn--go trip__next" id="trip-next" type="button">I’m at the store</button>
+        <div class="trip__links">
+          <button class="trip__link" id="trip-undo" type="button">Undo</button>
+          <button class="trip__link" id="trip-skip" type="button">Missed this tap</button>
+          <button class="trip__link" id="trip-cancel" type="button">Order cancelled</button>
+        </div>
+        <label class="toggle toggle--small trip__gps" for="use-gps">
+          <input class="toggle__input visually-hidden" type="checkbox" id="use-gps">
+          <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
+          <span class="toggle__text">
+            <span class="toggle__label">Use GPS</span>
+            <span class="toggle__hint" id="gps-hint">Checks where you are only when you tap. It stays on your phone.</span>
+          </span>
+        </label>
+        <p class="trip__safe">Only tap when you’re parked.</p>
+      </section>
+
+      <p class="trip-result" id="trip-result" role="status" data-grade=""></p>
+
       <div id="calc-body">
         <section class="card cluster" id="verdict" data-grade="" style="--fill:0%" aria-label="What this offer pays">
           <div id="verdict-empty">
@@ -854,7 +1200,7 @@
         </section>
 
         <section class="card entry-card" aria-label="The offer">
-          <div class="ask__row">
+          <div class="ask__row" id="offer-basics">
             <div class="ask">
               <label class="ask__label" for="offer-pay">They pay</label>
               <div class="ask__control">
@@ -870,14 +1216,32 @@
               </div>
             </div>
           </div>
-          <label class="toggle" for="far-trip">
-            <input class="toggle__input visually-hidden" type="checkbox" id="far-trip" name="farTrip">
-            <span class="toggle__track" aria-hidden="true"><span class="toggle__thumb"></span></span>
-            <span class="toggle__text">
-              <span class="toggle__label">Far trip</span>
-              <span class="toggle__hint">Counts the drive back to your zone too</span>
-            </span>
-          </label>
+          <div class="extras" id="offer-extras">
+            <div class="ask__row ask__row--small">
+              <div class="ask ask--small">
+                <label class="ask__label" for="offer-minutes">Minutes it says</label>
+                <div class="ask__control">
+                  <input class="ask__input" id="offer-minutes" name="offerMinutes" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="Optional">
+                  <span class="ask__unit">min</span>
+                </div>
+              </div>
+              <div class="ask ask--small">
+                <label class="ask__label" for="offer-stops">Stops</label>
+                <div class="ask__control">
+                  <input class="ask__input" id="offer-stops" name="offerStops" type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="2">
+                  <span class="ask__unit">stops</span>
+                </div>
+              </div>
+            </div>
+            <div class="ask ask--small">
+              <label class="ask__label" for="offer-store">Store</label>
+              <div class="ask__control">
+                <input class="ask__input" id="offer-store" name="offerStore" type="text" list="store-list" maxlength="60" enterkeyhint="done" autocomplete="off" autocapitalize="words" placeholder="Optional">
+              </div>
+              <datalist id="store-list"></datalist>
+              <p class="ask__note" id="store-note" hidden></p>
+            </div>
+          </div>
         </section>
 
         <section class="card facts" aria-label="Where the money goes">
@@ -895,12 +1259,17 @@
               <div class="facts__label">in costs</div>
             </div>
           </div>
+          <p class="time-note" id="time-note" hidden></p>
           <details class="more">
             <summary class="more__sum">See the math <svg class="icon" aria-hidden="true"><use href="icons/ui.svg#caret-down" /></svg></summary>
             <div class="more__body">
               <div class="math__row">
                 <span class="math__label">They pay you</span>
                 <span class="math__value" id="math-pay">&mdash;</span>
+              </div>
+              <div class="math__row">
+                <span class="math__label">Pay per mile, before costs</span>
+                <span class="math__value" id="math-permile">&mdash;</span>
               </div>
               <div class="math__row">
                 <span class="math__label">Gas</span>
@@ -936,6 +1305,7 @@
       <span>Made by a driver, Xernosz</span>
       <span>Not affiliated with DoorDash or any delivery app. Everything here is an estimate, not tax advice.</span>
       <div class="credit__links">
+        <button class="credit__link" id="practice-again" type="button">How True Trip works</button>
         <a class="credit__link" href="setup.html">Change my setup</a>
         <a class="credit__link" href="legal.html">Privacy &amp; terms</a>
         <a class="credit__link credit__link--quiet app-version" href="https://github.com/Xernosz/DashCalc/releases">v0.9.0</a>
@@ -1000,10 +1370,93 @@
     </div>
   </dialog>
 
+  <dialog class="sheet-overlay" id="finish-overlay" aria-labelledby="finish-title">
+    <form class="sheet" id="finish" novalidate>
+      <div class="sheet__grab" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 class="sheet__title" id="finish-title">How’d it go?</h2>
+          <p class="sheet__sub" id="finish-sub">Fix anything that’s off, then save.</p>
+        </div>
+        <button class="sheet__close" id="finish-close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#x" /></svg></button>
+      </div>
+      <div class="sheet__body">
+        <div class="ask" id="finish-pay-box">
+          <label class="ask__label" for="finish-pay">What it really paid, with tips</label>
+          <div class="ask__control">
+            <span class="ask__sign" aria-hidden="true">$</span>
+            <input class="ask__input" id="finish-pay" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+          </div>
+        </div>
+        <div class="ask__row">
+          <div class="ask">
+            <label class="ask__label" for="finish-miles">Miles you drove</label>
+            <div class="ask__control">
+              <input class="ask__input" id="finish-miles" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+              <span class="ask__unit">mi</span>
+            </div>
+          </div>
+          <div class="ask">
+            <label class="ask__label" for="finish-minutes">Time it took</label>
+            <div class="ask__control">
+              <input class="ask__input" id="finish-minutes" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off">
+              <span class="ask__unit">min</span>
+            </div>
+          </div>
+        </div>
+        <p class="ask__note" id="finish-note" hidden></p>
+        <div class="ask ask--small">
+          <label class="ask__label" for="finish-store">Store</label>
+          <div class="ask__control">
+            <input class="ask__input" id="finish-store" type="text" list="store-list" maxlength="60" enterkeyhint="done" autocomplete="off" autocapitalize="words" placeholder="Name it and we’ll learn the wait">
+          </div>
+        </div>
+        <p class="finish__problem" id="finish-problem" role="alert"></p>
+        <button class="btn btn--go" id="finish-save" type="submit">Save trip</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet-overlay" id="stack-overlay" aria-labelledby="stack-title">
+    <div class="sheet" id="stack">
+      <div class="sheet__grab" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 class="sheet__title" id="stack-title">You’re still on a trip</h2>
+          <p class="sheet__sub">Is this new one on top of it, or did you finish?</p>
+        </div>
+        <button class="sheet__close" id="stack-close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#x" /></svg></button>
+      </div>
+      <div class="sheet__body sheet__body--end">
+        <button class="btn btn--go" id="stack-add" type="button">Add it to this trip</button>
+        <button class="btn btn--quiet" id="stack-finish" type="button">I finished the old one</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="tour" id="tour" role="dialog" aria-label="Practice order" hidden>
+    <div class="tour__shade"></div>
+    <div class="tour__shade"></div>
+    <div class="tour__shade"></div>
+    <div class="tour__shade"></div>
+    <div class="tour__light" id="tour-light"></div>
+    <div class="tour__bubble" id="tour-bubble">
+      <p class="tour__text" id="tour-text" aria-live="polite"></p>
+      <div class="tour__row">
+        <span class="tour__count" id="tour-count"></span>
+        <button class="tour__quit" id="tour-quit" type="button">Skip</button>
+        <button class="tour__next" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
   <script src="counter.js?v=3"></script>
-  <script src="shared.js?v=3"></script>
-  <script src="offers.js?v=3"></script>
-  <script src="calculator.js?v=3"></script>
+  <script src="shared.js?v=5"></script>
+  <script src="offers.js?v=5"></script>
+  <script src="trips.js?v=5"></script>
+  <script src="calculator.js?v=5"></script>
+  <script src="trip-card.js?v=5"></script>
+  <script src="tour.js?v=5"></script>
 </body>
 
 </html>

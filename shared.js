@@ -1,24 +1,27 @@
 const SETTINGS_STORAGE_KEY = "dashcalc-settings";
 const SELF_EMPLOYMENT_TAX_RATE = 0.153;
+const SHARE_OF_PROFIT_TAXED = 0.9235;
+const TYPICAL_WEAR_CENTS = 47;
 const SHORTEST_POSSIBLE_TRIP_MINUTES = 5;
 
 const STATE_TAX_RATES = {
-    AL: 0.0500, AK: 0.0000, AZ: 0.0250, AR: 0.0440, CA: 0.0930,
-    CO: 0.0440, CT: 0.0499, DE: 0.0660, DC: 0.0850, FL: 0.0000,
-    GA: 0.0539, HI: 0.0790, ID: 0.0580, IL: 0.0495, IN: 0.0305,
-    IA: 0.0380, KS: 0.0570, KY: 0.0400, LA: 0.0425, ME: 0.0715,
-    MD: 0.0575, MA: 0.0500, MI: 0.0425, MN: 0.0785, MS: 0.0470,
-    MO: 0.0480, MT: 0.0590, NE: 0.0520, NV: 0.0000, NH: 0.0000,
-    NJ: 0.0637, NM: 0.0590, NY: 0.0685, NC: 0.0450, ND: 0.0250,
-    OH: 0.0350, OK: 0.0475, OR: 0.0990, PA: 0.0307, RI: 0.0599,
-    SC: 0.0620, SD: 0.0000, TN: 0.0000, TX: 0.0000, UT: 0.0465,
-    VT: 0.0660, VA: 0.0575, WA: 0.0000, WV: 0.0482, WI: 0.0765,
+    AL: 0.0500, AK: 0.0000, AZ: 0.0250, AR: 0.0390, CA: 0.0400,
+    CO: 0.0440, CT: 0.0450, DE: 0.0555, DC: 0.0600, FL: 0.0000,
+    GA: 0.0519, HI: 0.0720, ID: 0.0530, IL: 0.0495, IN: 0.0295,
+    IA: 0.0380, KS: 0.0558, KY: 0.0350, LA: 0.0300, ME: 0.0675,
+    MD: 0.0475, MA: 0.0500, MI: 0.0425, MN: 0.0680, MS: 0.0400,
+    MO: 0.0470, MT: 0.0470, NE: 0.0455, NV: 0.0000, NH: 0.0000,
+    NJ: 0.0350, NM: 0.0470, NY: 0.0540, NC: 0.0399, ND: 0.0000,
+    OH: 0.0275, OK: 0.0450, OR: 0.0875, PA: 0.0307, RI: 0.0375,
+    SC: 0.0600, SD: 0.0000, TN: 0.0000, TX: 0.0000, UT: 0.0450,
+    VT: 0.0335, VA: 0.0575, WA: 0.0000, WV: 0.0333, WI: 0.0440,
     WY: 0.0000
 };
 
 const IRS_MILEAGE_RATES = [
     { startsOn: new Date(2026, 0, 1), centsPerMile: 72.5 },
-    { startsOn: new Date(2026, 6, 1), centsPerMile: 76 }
+    { startsOn: new Date(2026, 6, 1), centsPerMile: 76 },
+    { startsOn: new Date(2027, 0, 1), centsPerMile: 76.5 }
 ];
 
 const HOURLY_GRADES = [
@@ -42,25 +45,45 @@ const MONEY_FORMAT = new Intl.NumberFormat("en-US", { style: "currency", currenc
 
 const money = (amount) => MONEY_FORMAT.format(amount);
 
+const PRACTICE_KEYS = ["dashcalc-offers", "dashcalc-trip", "dashcalc-last-drop"];
+let practicing = false;
+
+const realKey = (key) => {
+    return practicing && PRACTICE_KEYS.includes(key) ? key + "-practice" : key;
+};
+
 const readStorage = (key) => {
     try {
-        return localStorage.getItem(key);
+        return localStorage.getItem(realKey(key));
     } catch {
         return null;
+    }
+};
+
+const forget = (key) => {
+    try {
+        localStorage.removeItem(realKey(key));
+    } catch {
+    }
+};
+
+const clearPractice = () => {
+    for (const key of PRACTICE_KEYS) {
+        forget(key + "-practice");
     }
 };
 
 let askedToKeepData = false;
 
 const askToKeepData = () => {
-    if (askedToKeepData || !navigator.storage?.persist) return;
+    if (practicing || askedToKeepData || !navigator.storage?.persist) return;
     askedToKeepData = true;
     navigator.storage.persist().catch(() => { });
 };
 
 const writeStorage = (key, value) => {
     try {
-        localStorage.setItem(key, value);
+        localStorage.setItem(realKey(key), value);
         return true;
     } catch {
         return false;
@@ -106,13 +129,18 @@ const irsCentsPerMileOn = (day) => {
     return rateInEffect.centsPerMile;
 };
 
+const taxRateFor = (state) => {
+    return SELF_EMPLOYMENT_TAX_RATE * SHARE_OF_PROFIT_TAXED + (STATE_TAX_RATES[state] ?? 0);
+};
+
 const carFrom = (settings, day) => {
     return {
         milesPerGallon: Number(settings.mpg),
         gasPricePerGallon: Number(settings.gasPrice),
         speedMph: Number(settings.avgSpeed),
         waitMinutes: Number(settings.typicalWait),
-        taxRate: SELF_EMPLOYMENT_TAX_RATE + (STATE_TAX_RATES[settings.homeState] ?? 0),
+        wearCentsPerMile: isFilledNumber(settings.wearCents) ? Number(settings.wearCents) : TYPICAL_WEAR_CENTS,
+        taxRate: taxRateFor(settings.homeState),
         irsCentsPerMile: irsCentsPerMileOn(day)
     };
 };
@@ -135,7 +163,7 @@ const mileageDeductionFor = (miles, car) => {
 };
 
 const wearAndTearCostFor = (miles, car) => {
-    return Math.max(0, mileageDeductionFor(miles, car) - gasCostFor(miles, car));
+    return miles * (car.wearCentsPerMile / 100);
 };
 
 const taxToSetAside = (pay, miles, car) => {
@@ -188,13 +216,13 @@ const closeSheet = (overlay, panel, closeAfterMs) => {
     sheetCloseTimers.set(overlay, window.setTimeout(() => overlay.close(), closeAfterMs));
 };
 
-const evaluateOffer = (pay, miles, farTrip, car) => {
+const evaluateOffer = (pay, miles, farTrip, car, knownMinutes) => {
     const driven = milesDriven(miles, farTrip);
     const gas = gasCostFor(driven, car);
     const wear = wearAndTearCostFor(driven, car);
     const tax = taxToSetAside(pay, driven, car);
     const keep = pay - gas - wear - tax;
-    const minutes = minutesForTrip(driven, car);
+    const minutes = knownMinutes ?? minutesForTrip(driven, car);
     const hourly = keep / (minutes / 60);
     const perMile = keep / driven;
 

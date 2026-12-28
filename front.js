@@ -639,6 +639,9 @@ if (gl) {
 }
 
 const SEEN_NEWS_KEY = "dashcalc-seen-news";
+const LATEST_NEWS = "2";
+const newsMoreButton = document.getElementById("news-more");
+const newsHistory = document.getElementById("news-history");
 const newsDialog = document.getElementById("news");
 const newsOpenButton = document.getElementById("news-open");
 
@@ -647,12 +650,17 @@ const openNews = () => {
 };
 
 newsOpenButton.addEventListener("click", openNews);
+newsMoreButton.addEventListener("click", () => {
+    newsHistory.hidden = !newsHistory.hidden;
+    newsMoreButton.setAttribute("aria-expanded", String(!newsHistory.hidden));
+    newsMoreButton.textContent = newsHistory.hidden ? "See all updates" : "Hide older updates";
+});
 newsDialog.addEventListener("close", () => {
-    writeStorage(SEEN_NEWS_KEY, "1");
+    writeStorage(SEEN_NEWS_KEY, LATEST_NEWS);
     delete newsOpenButton.dataset.unread;
 });
 
-if (readStorage(SEEN_NEWS_KEY) === null) {
+if (readStorage(SEEN_NEWS_KEY) !== LATEST_NEWS) {
     newsOpenButton.dataset.unread = "";
     setTimeout(openNews, 1200);
 }
