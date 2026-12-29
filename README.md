@@ -23,8 +23,8 @@ You can add the site to your phone's home screen as a shortcut for quicker acces
 
 | The delivery app shows | DashCalc says |
 | --- | --- |
-| $4.25 for 6.1 miles | F: you keep $1.61 an hour |
-| $11.00 for 3.4 miles | A: you keep $32.84 an hour |
+| $4.25 for 6.1 miles | F: you keep 9 cents a mile |
+| $11.00 for 3.4 miles | A: you keep $2.28 a mile |
 
 > [!IMPORTANT]
 > Please don't use the app while you are operating a vehicle, pull over, your safety means everything to us. All calculations are estimates and cannot be used one-to-one for tax purposes.
@@ -35,19 +35,20 @@ You can add the site to your phone's home screen as a shortcut for quicker acces
 2. Put in an offer
 3. It separates gas, tax, & other maintenance fees you pay
 4. Shows the true pay
-5. What's left per hour becomes a grade: ![S](https://img.shields.io/badge/S-FFC21A?style=flat-square) ![A](https://img.shields.io/badge/A-3FBF89?style=flat-square) ![B](https://img.shields.io/badge/B-63C463?style=flat-square) ![C](https://img.shields.io/badge/C-E0A93C?style=flat-square) ![D](https://img.shields.io/badge/D-E8834A?style=flat-square) ![F](https://img.shields.io/badge/F-E96A5E?style=flat-square)
+5. What you keep per mile becomes a grade: ![S](https://img.shields.io/badge/S-FFC21A?style=flat-square) ![A](https://img.shields.io/badge/A-3FBF89?style=flat-square) ![B](https://img.shields.io/badge/B-63C463?style=flat-square) ![C](https://img.shields.io/badge/C-E0A93C?style=flat-square) ![D](https://img.shields.io/badge/D-E8834A?style=flat-square) ![F](https://img.shields.io/badge/F-E96A5E?style=flat-square)
 
 Those numbers are for a 25 mpg car in Texas with gas at $3.40. Yours will be different.
 
 ## True Trip
 
-The grade is a guess until you drive it. True Trip gives you the real number.
+Take an order, then tap as you go. DashCalc splits your time into driving and parked, and shows what you really kept at the end.
 
-1. Tap **Take it** on an offer
-2. Tap again when you get to the store, when you have the food, and when it's delivered
-3. Fix the pay if the tip changed, then save
+1. Tap **Take it**
+2. Tap when you park at the store, and the driving clock stops
+3. Tap when you've got the food, then again when it's dropped off
+4. Fix the pay if the tip changed, then save
 
-You get what that order actually paid you an hour. DashCalc also remembers how long each store made you wait, and uses your own trips to guess better next time. There's a practice order in the calculator if you want to try it first.
+It works for two orders from the same store, two different stores, and orders that pop up while you're already driving. Waiting on food never hurts the grade, since a parked car isn't burning gas. There are 4 short practice orders in the calculator if you want to try it first.
 
 GPS is optional and off by default. It only checks where you are when you tap, and it stays on your phone.
 
