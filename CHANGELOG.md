@@ -2,7 +2,7 @@
 
 Every notable change to DashCalc goes here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-29
 
 Grades go by what you keep per mile now, and True Trip shows what an order really paid.
 
