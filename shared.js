@@ -24,13 +24,6 @@ const IRS_MILEAGE_RATES = [
     { startsOn: new Date(2027, 0, 1), centsPerMile: 76.5 }
 ];
 
-const HOURLY_GRADES = [
-    { grade: "A", atLeast: 20 },
-    { grade: "B", atLeast: 15 },
-    { grade: "C", atLeast: 11 },
-    { grade: "D", atLeast: 7 }
-];
-
 const PER_MILE_GRADES = [
     { grade: "A", atLeast: 1.25 },
     { grade: "B", atLeast: 1.00 },
@@ -38,8 +31,9 @@ const PER_MILE_GRADES = [
     { grade: "D", atLeast: 0.50 }
 ];
 
-const GOLD_HOURLY = 35;
 const GOLD_PER_MILE = 2.50;
+const GOLD_KEEP = 8;
+const TINY_KEEP = 3;
 
 const MONEY_FORMAT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -178,19 +172,14 @@ const gradeOnScale = (value, scale) => {
     return "F";
 };
 
-const isGold = (hourly, perMile) => {
-    return hourly !== null && perMile !== null &&
-        hourly >= GOLD_HOURLY && perMile >= GOLD_PER_MILE;
+const isTooTiny = (keep, perMile) => {
+    return keep < TINY_KEEP && perMile >= 1;
 };
 
-const hourlyGrade = (hourly, perMile) => {
-    if (isGold(hourly, perMile)) return "S";
-    return hourly === null ? "" : gradeOnScale(hourly, HOURLY_GRADES);
-};
-
-const perMileGrade = (hourly, perMile) => {
-    if (isGold(hourly, perMile)) return "S";
-    return perMile === null ? "" : gradeOnScale(perMile, PER_MILE_GRADES);
+const gradeFor = (keep, perMile) => {
+    if (!Number.isFinite(keep) || !Number.isFinite(perMile)) return "";
+    if (keep >= GOLD_KEEP && perMile >= GOLD_PER_MILE) return "S";
+    return isTooTiny(keep, perMile) ? "C" : gradeOnScale(perMile, PER_MILE_GRADES);
 };
 
 const replayPop = (element) => {
@@ -237,7 +226,6 @@ const evaluateOffer = (pay, miles, farTrip, car, knownMinutes) => {
         keep: keep,
         hourly: hourly,
         perMile: perMile,
-        grade: hourlyGrade(hourly, perMile),
-        perMileMark: perMileGrade(hourly, perMile)
+        grade: gradeFor(keep, perMile)
     };
 };

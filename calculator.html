@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://dashcalc.goatcounter.com; object-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Type in a DoorDash offer and see what it really pays after gas, wear, and taxes.">
+  <meta name="description" content="Type in a DoorDash offer and see what you really keep per mile after gas, wear, and taxes.">
   <meta name="theme-color" content="#0E0F12">
   <title>Calculator &middot; DashCalc</title>
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -35,9 +35,8 @@
       display: grid;
       grid-template-columns: repeat(4, auto);
       justify-content: space-between;
-      align-items: end;
-      gap: 2px 8px;
-      padding: 14px 22px 0;
+      gap: 6px 8px;
+      padding: 14px 16px;
     }
 
     .today__label {
@@ -307,31 +306,6 @@
       }
     }
 
-    .waiting {
-      display: grid;
-      grid-template-columns: 132px minmax(0, 1fr);
-      gap: 12px;
-      align-items: center;
-    }
-
-    .waiting .gauge__dim {
-      background: conic-gradient(from 225deg, var(--surface) 0 75%, transparent 75% 100%);
-    }
-
-    .waiting .gauge__letter {
-      color: var(--text-mute);
-    }
-
-    .waiting__title {
-      font: 800 1.6rem/1 var(--font-num);
-      text-transform: uppercase;
-    }
-
-    .waiting__sub {
-      margin-top: 6px;
-      color: var(--text-dim);
-    }
-
     .entry-card {
       display: grid;
       gap: 12px;
@@ -401,9 +375,143 @@
       color: var(--text-dim);
     }
 
-    .extras {
+    .kind {
       display: grid;
+      grid-template-columns: 0.8fr 1.2fr 0.9fr;
+      gap: 6px;
+      border: 0;
+    }
+
+    .kind[hidden],
+    .clocks[hidden],
+    .trip-result[hidden],
+    .btn[hidden],
+    .why[hidden],
+    .math__note[hidden],
+    .ask[hidden] {
+      display: none;
+    }
+
+    .kind__pick {
+      display: grid;
+      place-items: center;
+      min-height: 48px;
+      padding: 0 4px;
+      border: 1.5px solid var(--line-2);
+      border-radius: 13px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+
+    .kind input:checked+.kind__pick {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .kind input:focus-visible+.kind__pick {
+      outline: 3px solid var(--text);
+      outline-offset: 3px;
+    }
+
+    .rule__label,
+    .rule__sub {
+      color: var(--text-dim);
+    }
+
+    .rule__big {
+      margin: 2px 0 6px;
+      font: 800 1.9rem/1.05 var(--font-num);
+    }
+
+    .read__hour {
+      margin-top: 6px;
+      font-size: 0.9375rem;
+      color: var(--text-dim);
+    }
+
+    .why {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.9375rem;
+      color: var(--text-dim);
+    }
+
+    .clocks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .clocks__one {
+      display: grid;
+      gap: 1px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      font-size: 0.9375rem;
+      color: var(--text-dim);
+    }
+
+    .clocks__time b {
+      font: 800 2rem/1 var(--font-num);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clocks[data-now="driving"] [data-clock="driving"],
+    .clocks[data-now="parked"] [data-clock="parked"] {
+      border-color: var(--text);
+      background: var(--raised);
+      color: var(--text);
+    }
+
+    .trip__hint {
+      font-weight: 600;
+    }
+
+    .trip-result p:first-child {
+      display: grid;
+      gap: 4px;
+    }
+
+    .trip-result__big {
+      font: 800 2rem/1 var(--font-num);
+    }
+
+    .trip-result__time,
+    .trip-result__tip {
+      font-size: 0.9375rem;
+      font-weight: 400;
+    }
+
+    .trip-result__tip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-2);
+    }
+
+    .lesson {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
+      min-height: 68px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--raised);
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .lesson small {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--text-dim);
     }
 
     .invite {
@@ -543,18 +651,8 @@
       color: var(--text-dim);
     }
 
-    .time-note {
-      padding: 12px 16px;
-      border-top: 1px solid var(--line);
-      font-size: 0.9375rem;
-      line-height: 1.4;
-      color: var(--text-dim);
-    }
-
     .ask__note[hidden],
-    .time-note[hidden],
     .trip[hidden],
-    .trip-result:empty,
     .finish__problem:empty {
       display: none;
     }
@@ -568,7 +666,7 @@
 
     .trip__head {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto 44px;
+      grid-template-columns: minmax(0, 1fr) 44px;
       align-items: center;
       gap: 12px;
     }
@@ -579,16 +677,10 @@
       font: 800 1.6rem/1 var(--font-num);
     }
 
-    .trip__clock {
-      flex: none;
-      font: 700 1.6rem/1 var(--font-num);
-      font-variant-numeric: tabular-nums;
-      color: var(--text-dim);
-    }
-
     .route {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
       list-style: none;
     }
 
@@ -717,31 +809,6 @@
       display: none;
     }
 
-    .facts__row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .facts__cell {
-      display: grid;
-      gap: 3px;
-      padding: 14px 12px 13px;
-    }
-
-    .facts__cell+.facts__cell {
-      border-left: 1px solid var(--line);
-    }
-
-    .facts__value {
-      font: 700 1.6rem/1 var(--font-num);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .facts__label {
-      font-size: 0.875rem;
-      color: var(--text-dim);
-    }
-
     .more__sum {
       display: flex;
       align-items: center;
@@ -753,6 +820,10 @@
       color: var(--text-dim);
       list-style: none;
       cursor: pointer;
+    }
+
+    .more__sum--alone {
+      border-top: 0;
     }
 
     .more__sum::-webkit-details-marker {
@@ -807,13 +878,6 @@
     .math__note {
       font-size: 0.8125rem;
       line-height: 1.4;
-      color: var(--text-mute);
-    }
-
-    .carline {
-      padding: 0 12px;
-      text-align: center;
-      font-size: 0.875rem;
       color: var(--text-mute);
     }
 
@@ -1090,26 +1154,6 @@
       <a class="tab" href="setup.html"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#gear-six" /></svg>Setup</a>
     </nav>
 
-    <section class="today" aria-label="Today">
-      <span class="today__label">Today</span>
-      <div class="today__cell">
-        <span class="today__value" id="today-seen">0</span>
-        <span class="today__unit">seen</span>
-      </div>
-      <div class="today__cell">
-        <span class="today__value" id="today-taken">0</span>
-        <span class="today__unit">took</span>
-      </div>
-      <div class="today__cell">
-        <span class="today__value" id="today-hourly">&mdash;</span>
-        <span class="today__unit">an hour</span>
-      </div>
-      <div class="today__cell">
-        <span class="today__value" id="today-permile">&mdash;</span>
-        <span class="today__unit">a mile</span>
-      </div>
-    </section>
-
     <main class="content" id="main">
       <h1 class="visually-hidden">Offer calculator</h1>
 
@@ -1120,8 +1164,8 @@
       </section>
 
       <section class="card invite" id="practice-invite" aria-labelledby="practice-title" hidden>
-        <h2 id="practice-title">Try a practice order</h2>
-        <p>True Trip times your orders and shows what they really paid. It takes about a minute to learn.</p>
+        <h2 id="practice-title">New here? Try a fake order</h2>
+        <p>We’ll show you what to tap, from the offer to the drop-off. Takes about a minute.</p>
         <button class="btn btn--go" id="practice-start" type="button">Show me how</button>
         <button class="trip__link" id="practice-skip" type="button">Not now</button>
       </section>
@@ -1129,19 +1173,26 @@
       <section class="card trip" id="trip" aria-labelledby="trip-title" hidden>
         <div class="trip__head">
           <h2 class="trip__title" id="trip-title">On a trip</h2>
-          <span class="trip__clock" id="trip-clock">0 min</span>
           <button class="sheet__close" id="trip-stop" type="button" aria-label="Stop timing this trip"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#x" /></svg></button>
         </div>
-        <ol class="route" id="trip-route">
-          <li class="route__stop" data-stop="start"><span class="route__name">Took it</span><time class="route__time"></time></li>
-          <li class="route__stop" data-stop="store"><span class="route__name">Store</span><time class="route__time"></time></li>
-          <li class="route__stop" data-stop="food"><span class="route__name">Got food</span><time class="route__time"></time></li>
-          <li class="route__stop" data-stop="end"><span class="route__name">Delivered</span><time class="route__time"></time></li>
-        </ol>
+        <ol class="route" id="trip-route"></ol>
+        <div class="clocks" id="trip-clocks">
+          <div class="clocks__one" data-clock="driving"><span class="clocks__time"><b id="trip-driving">0</b> min</span><span>Driving</span></div>
+          <div class="clocks__one" data-clock="parked"><span class="clocks__time"><b id="trip-parked">0</b> min</span><span>Parked, no gas</span></div>
+        </div>
+        <p class="trip__hint" id="trip-hint"></p>
+        <div class="ask ask--small" id="trip-store-row" hidden>
+          <label class="ask__label" for="trip-store">Which store? We’ll remember the wait</label>
+          <div class="ask__control">
+            <input class="ask__input" id="trip-store" type="text" list="store-list" maxlength="60" enterkeyhint="done" autocomplete="off" autocapitalize="words" placeholder="Optional">
+          </div>
+        </div>
         <button class="btn btn--go trip__next" id="trip-next" type="button">I’m at the store</button>
+        <button class="btn btn--quiet" id="trip-other" type="button" hidden>I dropped one off first</button>
+        <button class="btn btn--quiet" id="trip-another" type="button">Got another order</button>
         <div class="trip__links">
           <button class="trip__link" id="trip-undo" type="button">Undo</button>
-          <button class="trip__link" id="trip-skip" type="button">Missed this tap</button>
+          <button class="trip__link" id="trip-skip" type="button">Missed a tap</button>
           <button class="trip__link" id="trip-cancel" type="button">Order cancelled</button>
         </div>
         <label class="toggle toggle--small trip__gps" for="use-gps">
@@ -1155,22 +1206,45 @@
         <p class="trip__safe">Only tap when you’re parked.</p>
       </section>
 
-      <p class="trip-result" id="trip-result" role="status" data-grade=""></p>
+      <section class="trip-result" id="trip-result" role="status" data-grade="" hidden>
+        <p id="trip-result-text"></p>
+        <p class="trip-result__tip">Waiting for the next one? Turn the car off. Restarting burns less gas than 10 seconds of idling.</p>
+      </section>
 
       <div id="calc-body">
-        <section class="card cluster" id="verdict" data-grade="" style="--fill:0%" aria-label="What this offer pays">
-          <div id="verdict-empty">
-            <div class="waiting">
-              <div class="gauge" aria-hidden="true">
-                <div class="gauge__zones"></div>
-                <div class="gauge__dim"></div>
-                <div class="gauge__mid"><span class="gauge__letter">?</span></div>
-              </div>
-              <div>
-                <p class="waiting__title">Type in an offer</p>
-                <p class="waiting__sub">The grade pops up right here.</p>
+        <section class="card entry-card" aria-label="The offer">
+          <div class="ask__row" id="offer-basics">
+            <div class="ask">
+              <label class="ask__label" for="offer-pay" id="pay-label">They pay</label>
+              <div class="ask__control">
+                <span class="ask__sign" aria-hidden="true">$</span>
+                <input class="ask__input" id="offer-pay" name="offerPay" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0.00">
               </div>
             </div>
+            <div class="ask">
+              <label class="ask__label" for="offer-miles" id="miles-label">Miles</label>
+              <div class="ask__control">
+                <input class="ask__input" id="offer-miles" name="offerMiles" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0.0">
+                <span class="ask__unit">mi</span>
+              </div>
+            </div>
+          </div>
+          <fieldset class="kind" id="order-kind">
+            <legend class="visually-hidden">What kind of order is it?</legend>
+            <input class="visually-hidden" type="radio" name="orderKind" id="kind-one" value="one" checked>
+            <label class="kind__pick" for="kind-one">1 order</label>
+            <input class="visually-hidden" type="radio" name="orderKind" id="kind-same" value="same">
+            <label class="kind__pick" for="kind-same">2, same store</label>
+            <input class="visually-hidden" type="radio" name="orderKind" id="kind-two" value="two">
+            <label class="kind__pick" for="kind-two">2 stores</label>
+          </fieldset>
+        </section>
+
+        <section class="card cluster" id="verdict" data-grade="" style="--fill:0%" aria-label="What you keep from this offer">
+          <div id="verdict-empty">
+            <p class="rule__label">Easy rule for your car</p>
+            <p class="rule__big">Take <b id="easy-rule">&mdash;</b> a mile or more</p>
+            <p class="rule__sub">Type in the offer to see what you really keep.</p>
           </div>
 
           <div id="verdict-body" hidden>
@@ -1190,78 +1264,20 @@
                 </div>
               </div>
               <div class="read">
-                <div class="read__big" id="verdict-hourly">$0.00</div>
-                <div class="read__unit">an hour</div>
-                <div class="read__mile"><span id="verdict-permile">$0.00</span>a mile</div>
+                <div class="read__big" id="verdict-permile">$0.00</div>
+                <div class="read__unit">kept a mile</div>
+                <div class="read__mile"><span id="verdict-keep">$0.00</span>you keep</div>
+                <div class="read__hour">Roughly <span id="verdict-hourly">$0</span> an hour</div>
               </div>
             </div>
             <div class="call" id="verdict-call" aria-live="polite" aria-atomic="true">&mdash;</div>
-          </div>
-        </section>
-
-        <section class="card entry-card" aria-label="The offer">
-          <div class="ask__row" id="offer-basics">
-            <div class="ask">
-              <label class="ask__label" for="offer-pay">They pay</label>
-              <div class="ask__control">
-                <span class="ask__sign" aria-hidden="true">$</span>
-                <input class="ask__input" id="offer-pay" name="offerPay" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0.00">
-              </div>
-            </div>
-            <div class="ask">
-              <label class="ask__label" for="offer-miles">Miles</label>
-              <div class="ask__control">
-                <input class="ask__input" id="offer-miles" name="offerMiles" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0.0">
-                <span class="ask__unit">mi</span>
-              </div>
-            </div>
-          </div>
-          <div class="extras" id="offer-extras">
-            <div class="ask__row ask__row--small">
-              <div class="ask ask--small">
-                <label class="ask__label" for="offer-minutes">Minutes it says</label>
-                <div class="ask__control">
-                  <input class="ask__input" id="offer-minutes" name="offerMinutes" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="Optional">
-                  <span class="ask__unit">min</span>
-                </div>
-              </div>
-              <div class="ask ask--small">
-                <label class="ask__label" for="offer-stops">Stops</label>
-                <div class="ask__control">
-                  <input class="ask__input" id="offer-stops" name="offerStops" type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="2">
-                  <span class="ask__unit">stops</span>
-                </div>
-              </div>
-            </div>
-            <div class="ask ask--small">
-              <label class="ask__label" for="offer-store">Store</label>
-              <div class="ask__control">
-                <input class="ask__input" id="offer-store" name="offerStore" type="text" list="store-list" maxlength="60" enterkeyhint="done" autocomplete="off" autocapitalize="words" placeholder="Optional">
-              </div>
-              <datalist id="store-list"></datalist>
-              <p class="ask__note" id="store-note" hidden></p>
-            </div>
+            <p class="why" id="verdict-why" hidden>Good for the miles, but it’s not much money.</p>
           </div>
         </section>
 
         <section class="card facts" aria-label="Where the money goes">
-          <div class="facts__row">
-            <div class="facts__cell">
-              <div class="facts__value" id="fact-keep">&mdash;</div>
-              <div class="facts__label">you keep</div>
-            </div>
-            <div class="facts__cell">
-              <div class="facts__value" id="fact-time">&mdash;</div>
-              <div class="facts__label">of your time</div>
-            </div>
-            <div class="facts__cell">
-              <div class="facts__value" id="fact-costs">&mdash;</div>
-              <div class="facts__label">in costs</div>
-            </div>
-          </div>
-          <p class="time-note" id="time-note" hidden></p>
           <details class="more">
-            <summary class="more__sum">See the math <svg class="icon" aria-hidden="true"><use href="icons/ui.svg#caret-down" /></svg></summary>
+            <summary class="more__sum more__sum--alone">See the math <svg class="icon" aria-hidden="true"><use href="icons/ui.svg#caret-down" /></svg></summary>
             <div class="more__body">
               <div class="math__row">
                 <span class="math__label">They pay you</span>
@@ -1287,12 +1303,48 @@
                 <span class="math__label">You keep</span>
                 <span class="math__value" id="math-keep">&mdash;</span>
               </div>
+              <div class="math__row">
+                <span class="math__label">Time, start to finish</span>
+                <span class="math__value" id="fact-time">&mdash;</span>
+              </div>
+              <div class="math__row">
+                <span class="math__label">All your costs</span>
+                <span class="math__value math__value--minus" id="fact-costs">&mdash;</span>
+              </div>
+              <p class="math__note" id="time-note" hidden></p>
               <p class="math__note">Taxes are what to set aside, not what you pay right now. Wear is a rough guess.</p>
             </div>
           </details>
         </section>
 
-        <p class="carline">After gas, wear and taxes, for your car.</p>
+        <details class="card more" id="offer-extras">
+          <summary class="more__sum more__sum--alone">Add the store or minutes <svg class="icon" aria-hidden="true"><use href="icons/ui.svg#caret-down" /></svg></summary>
+          <div class="more__body">
+            <div class="ask ask--small">
+              <label class="ask__label" for="offer-store">Store</label>
+              <div class="ask__control">
+                <input class="ask__input" id="offer-store" name="offerStore" type="text" list="store-list" maxlength="60" enterkeyhint="done" autocomplete="off" autocapitalize="words" placeholder="You can add it later">
+              </div>
+              <datalist id="store-list"></datalist>
+              <p class="ask__note" id="store-note" hidden></p>
+            </div>
+            <div class="ask ask--small">
+              <label class="ask__label" for="offer-minutes">Minutes the app says</label>
+              <div class="ask__control">
+                <input class="ask__input" id="offer-minutes" name="offerMinutes" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="Only changes the hourly">
+                <span class="ask__unit">min</span>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <section class="card today" aria-label="Today">
+          <h2 class="today__label">Today</h2>
+          <div class="today__cell"><span class="today__value" id="today-kept">&mdash;</span><span class="today__unit">kept</span></div>
+          <div class="today__cell"><span class="today__value" id="today-permile">&mdash;</span><span class="today__unit">a mile</span></div>
+          <div class="today__cell"><span class="today__value"><span id="today-taken">0</span> of <span id="today-seen">0</span></span><span class="today__unit">taken</span></div>
+          <div class="today__cell"><span class="today__value today__value--quiet" id="today-hourly">&mdash;</span><span class="today__unit">an hour</span></div>
+        </section>
 
         <div class="dock">
           <button class="btn btn--quiet" id="btn-skip" type="button"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#x" /></svg>Skip it</button>
@@ -1305,7 +1357,7 @@
       <span>Made by a driver, Xernosz</span>
       <span>Not affiliated with DoorDash or any delivery app. Everything here is an estimate, not tax advice.</span>
       <div class="credit__links">
-        <button class="credit__link" id="practice-again" type="button">How True Trip works</button>
+        <button class="credit__link" id="practice-again" type="button">How it works</button>
         <a class="credit__link" href="setup.html">Change my setup</a>
         <a class="credit__link" href="legal.html">Privacy &amp; terms</a>
         <a class="credit__link credit__link--quiet app-version" href="https://github.com/Xernosz/DashCalc/releases">v0.9.0</a>
@@ -1330,8 +1382,8 @@
           <div class="quick__note">Works for your car, your gas, your state</div>
         </div>
         <div class="seg" role="group" aria-label="Which line to show">
-          <button class="seg__button seg__button--on" id="seg-good" type="button" aria-pressed="true">Good, $20 an hour</button>
-          <button class="seg__button" id="seg-great" type="button" aria-pressed="false">Great, $25 an hour</button>
+          <button class="seg__button seg__button--on" id="seg-good" type="button" aria-pressed="true">Good, keep $1 a mile</button>
+          <button class="seg__button" id="seg-great" type="button" aria-pressed="false">Great, keep $1.25</button>
         </div>
         <div>
           <div class="colhead">
@@ -1363,8 +1415,7 @@
           <span>&mdash; mpg</span>
           <span>&mdash; /gal</span>
           <span>&mdash;</span>
-          <span>&mdash; min wait</span>
-          <span>&mdash; mph</span>
+          <span>&mdash; wear</span>
         </div>
       </div>
     </div>
@@ -1423,14 +1474,29 @@
       <div class="sheet__head">
         <div>
           <h2 class="sheet__title" id="stack-title">You’re still on a trip</h2>
-          <p class="sheet__sub">Is this new one on top of it, or did you finish?</p>
+          <p class="sheet__sub">Where does this new one get picked up?</p>
         </div>
         <button class="sheet__close" id="stack-close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#x" /></svg></button>
       </div>
       <div class="sheet__body sheet__body--end">
-        <button class="btn btn--go" id="stack-add" type="button">Add it to this trip</button>
+        <button class="btn btn--go" id="stack-same" type="button">Add it, same store</button>
+        <button class="btn btn--go" id="stack-other" type="button">Add it, different store</button>
         <button class="btn btn--quiet" id="stack-finish" type="button">I finished the old one</button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet-overlay" id="lessons-overlay" aria-labelledby="lessons-title">
+    <div class="sheet" id="lessons">
+      <div class="sheet__grab" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 class="sheet__title" id="lessons-title">How it works</h2>
+          <p class="sheet__sub">Fake orders you can tap through. Nothing gets saved.</p>
+        </div>
+        <button class="sheet__close" id="lessons-close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#x" /></svg></button>
+      </div>
+      <div class="sheet__body sheet__body--end" id="lesson-list"></div>
     </div>
   </dialog>
 
@@ -1451,12 +1517,12 @@
   </div>
 
   <script src="counter.js?v=3"></script>
-  <script src="shared.js?v=6"></script>
-  <script src="offers.js?v=6"></script>
-  <script src="trips.js?v=6"></script>
-  <script src="calculator.js?v=6"></script>
-  <script src="trip-card.js?v=6"></script>
-  <script src="tour.js?v=6"></script>
+  <script src="shared.js?v=7"></script>
+  <script src="offers.js?v=7"></script>
+  <script src="trips.js?v=7"></script>
+  <script src="calculator.js?v=7"></script>
+  <script src="trip-card.js?v=7"></script>
+  <script src="tour.js?v=7"></script>
 </body>
 
 </html>

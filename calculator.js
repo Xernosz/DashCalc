@@ -1,6 +1,14 @@
-const HOURLY_THAT_FILLS_THE_DIAL = 40;
-const GOOD_HOURLY = 20;
-const GREAT_HOURLY = 25;
+const DIAL_MARKS = [
+    { perMile: 0, fill: 0 },
+    { perMile: 0.5, fill: 17.5 },
+    { perMile: 0.75, fill: 27.5 },
+    { perMile: 1, fill: 37.5 },
+    { perMile: 1.25, fill: 50 },
+    { perMile: 2.5, fill: 87.5 },
+    { perMile: 3.5, fill: 100 }
+];
+const GOOD_PER_MILE = 1;
+const GREAT_PER_MILE = 1.25;
 
 const CALL_FOR_GRADE = {
     S: "GRAB IT",
@@ -19,7 +27,14 @@ const calculatorBody = document.getElementById("calc-body");
 const payBox = document.getElementById("offer-pay");
 const milesBox = document.getElementById("offer-miles");
 const appMinutesBox = document.getElementById("offer-minutes");
-const stopsBox = document.getElementById("offer-stops");
+const orderKind = document.getElementById("order-kind");
+const orderKindBoxes = document.querySelectorAll("input[name=orderKind]");
+const offerExtras = document.getElementById("offer-extras");
+const payLabel = document.getElementById("pay-label");
+const milesLabel = document.getElementById("miles-label");
+const easyRule = document.getElementById("easy-rule");
+const verdictKeep = document.getElementById("verdict-keep");
+const verdictWhy = document.getElementById("verdict-why");
 const storeBox = document.getElementById("offer-store");
 const storeList = document.getElementById("store-list");
 const storeNote = document.getElementById("store-note");
@@ -33,7 +48,6 @@ const hourlyReadout = document.getElementById("verdict-hourly");
 const perMileReadout = document.getElementById("verdict-permile");
 const callReadout = document.getElementById("verdict-call");
 
-const factKeep = document.getElementById("fact-keep");
 const factTime = document.getElementById("fact-time");
 const factCosts = document.getElementById("fact-costs");
 
@@ -47,6 +61,7 @@ const mathKeep = document.getElementById("math-keep");
 const skipButton = document.getElementById("btn-skip");
 const takeButton = document.getElementById("btn-take");
 
+const todayKept = document.getElementById("today-kept");
 const todaySeen = document.getElementById("today-seen");
 const todayTaken = document.getElementById("today-taken");
 const todayHourly = document.getElementById("today-hourly");
@@ -64,16 +79,45 @@ const cheatSheetChips = document.querySelectorAll("#sheet-chips span");
 
 const ROUGH_MONEY_FORMAT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", trailingZeroDisplay: "stripIfInteger" });
 
-const payNeededToHit = (miles, goalHourly, car) => {
-    const hours = minutesForTrip(miles, car) / 60;
-    const gas = gasCostFor(miles, car);
-    const wear = wearAndTearCostFor(miles, car);
+const payNeededToHit = (miles, goalPerMile, car) => {
     const deduction = mileageDeductionFor(miles, car);
-    const keepWanted = goalHourly * hours;
-    const payBeforeTax = keepWanted + gas + wear;
+    const keepWanted = Math.max(goalPerMile * miles, TINY_KEEP);
+    const payBeforeTax = keepWanted + gasCostFor(miles, car) + wearAndTearCostFor(miles, car);
     if (payBeforeTax <= deduction) return payBeforeTax;
 
     return (payBeforeTax - deduction * car.taxRate) / (1 - car.taxRate);
+};
+
+const easyRuleFor = (goalPerMile, car) => {
+    const perMile = payNeededToHit(100, goalPerMile, car) / 100;
+    return money(Math.ceil(perMile * 20) / 20);
+};
+
+const dialFillFor = (perMile, grade) => {
+    if (perMile <= 0) return 0;
+
+    const above = DIAL_MARKS.findIndex((mark) => perMile < mark.perMile);
+    if (above === -1) return grade === "S" ? 100 : 87;
+
+    const low = DIAL_MARKS[above - 1];
+    const high = DIAL_MARKS[above];
+    const fill = low.fill + (high.fill - low.fill) * (perMile - low.perMile) / (high.perMile - low.perMile);
+    if (grade === "C") return Math.min(fill, 37);
+    return grade === "A" ? Math.min(fill, 87) : fill;
+};
+
+const SHAPE_OF_KIND = {
+    one: { stores: 1, drops: 1 },
+    same: { stores: 1, drops: 2 },
+    two: { stores: 2, drops: 2 }
+};
+
+const pickedKind = () => {
+    return [...orderKindBoxes].find((box) => box.checked)?.value ?? "one";
+};
+
+const pickKind = (kind) => {
+    for (const box of orderKindBoxes) box.checked = box.value === kind;
 };
 
 const readTypedOffer = () => {
@@ -86,13 +130,12 @@ const readTypedOffer = () => {
     if (!payIsUsable || !milesAreUsable) return null;
 
     const appMinutes = Number(appMinutesBox.value);
-    const stops = Math.round(Number(stopsBox.value));
 
     return {
         pay: pay,
         miles: miles,
         appMinutes: appMinutes > 0 && appMinutes <= LONGEST_TRIP_MINUTES * 2 ? appMinutes : null,
-        stops: stops >= NORMAL_STOPS && stops <= 20 ? stops : NORMAL_STOPS,
+        ...SHAPE_OF_KIND[pickedKind()],
         store: storeBox.value.trim()
     };
 };
@@ -133,7 +176,6 @@ const showNothingTypedYet = () => {
     answerCard.hidden = true;
     verdictCard.dataset.grade = "";
     verdictCard.style.setProperty("--fill", "0%");
-    hourlyReadout.dataset.grade = "";
     perMileReadout.dataset.grade = "";
     if (!practicing) document.dispatchEvent(new CustomEvent("offerchange", { detail: null }));
 };
@@ -149,15 +191,14 @@ const showOffer = (offer) => {
     callReadout.textContent = CALL_FOR_GRADE[offer.grade];
     verdictCard.dataset.grade = offer.grade;
 
-    const dialFill = Math.max(0, Math.min(100, (offer.hourly / HOURLY_THAT_FILLS_THE_DIAL) * 100));
-    verdictCard.style.setProperty("--fill", dialFill + "%");
+    verdictCard.style.setProperty("--fill", dialFillFor(offer.perMile, offer.grade) + "%");
 
-    hourlyReadout.textContent = money(offer.hourly);
+    hourlyReadout.textContent = ROUGH_MONEY_FORMAT.format(Math.round(offer.hourly));
+    verdictKeep.textContent = money(offer.keep);
+    verdictWhy.hidden = !isTooTiny(offer.keep, offer.perMile);
     perMileReadout.textContent = money(offer.perMile);
-    hourlyReadout.dataset.grade = offer.grade;
-    perMileReadout.dataset.grade = offer.perMileMark;
+    perMileReadout.dataset.grade = offer.grade;
 
-    factKeep.textContent = money(offer.keep);
     factTime.textContent = Math.round(offer.minutes) + " min";
     factCosts.textContent = money(offer.gas + offer.wear + offer.tax);
 
@@ -188,7 +229,10 @@ const updateVerdict = () => {
         showOffer({ ...typed, ...evaluateOffer(typed.pay, typed.miles, false, habits.car, minutes) });
     }
 
-    if (carIsReady) showStoreNote();
+    if (carIsReady) {
+        showStoreNote();
+        easyRule.textContent = easyRuleFor(GOOD_PER_MILE, habits.car);
+    }
 
     if (carIsReady && cheatSheetOverlay.open) {
         fillCheatSheet();
@@ -198,19 +242,20 @@ const updateVerdict = () => {
 const refreshTodayBar = () => {
     const totals = summarizeOffers(offersFromToday());
 
+    todayKept.textContent = totals.took === 0 ? "—" : money(totals.kept);
     todaySeen.textContent = totals.seen;
     todayTaken.textContent = totals.took;
-    todayHourly.textContent = totals.hourly === null ? "—" : money(totals.hourly);
+    todayHourly.textContent = totals.hourly === null ? "—" : ROUGH_MONEY_FORMAT.format(Math.round(totals.hourly));
     todayPerMile.textContent = totals.perMile === null ? "—" : money(totals.perMile);
-    todayHourly.dataset.grade = hourlyGrade(totals.hourly, totals.perMile);
-    todayPerMile.dataset.grade = perMileGrade(totals.hourly, totals.perMile);
+    todayPerMile.dataset.grade = gradeFor(totals.kept, totals.perMile);
 };
 
 const clearForm = (keepTyping) => {
     payBox.value = "";
     milesBox.value = "";
     appMinutesBox.value = "";
-    stopsBox.value = "";
+    pickKind("one");
+    offerExtras.open = false;
     storeBox.value = "";
     updateVerdict();
     if (keepTyping) payBox.focus();
@@ -226,7 +271,7 @@ const logOffer = (took) => {
     if (offerCanBeSaved(offerOnScreen)) {
         const id = newOfferId();
         const saved = addOffer({
-            v: 3,
+            v: 4,
             id: id,
             at: new Date().toISOString(),
             took: took,
@@ -234,7 +279,8 @@ const logOffer = (took) => {
             miles: offerOnScreen.miles,
             farTrip: offerOnScreen.farTrip,
             appMinutes: offerOnScreen.appMinutes,
-            stops: offerOnScreen.stops,
+            stores: offerOnScreen.stores,
+            drops: offerOnScreen.drops,
             store: offerOnScreen.store,
             minutes: offerOnScreen.minutes,
             gas: offerOnScreen.gas,
@@ -261,7 +307,7 @@ const logOffer = (took) => {
     return savedId;
 };
 
-let cheatSheetGoalHourly = GOOD_HOURLY;
+let cheatSheetGoal = GOOD_PER_MILE;
 
 const fillCheatSheet = () => {
     const settings = loadSettings();
@@ -270,7 +316,7 @@ const fillCheatSheet = () => {
 
     cheatSheetRows.forEach((row) => {
         const miles = Number(row.dataset.miles);
-        const askingPrice = payNeededToHit(miles, cheatSheetGoalHourly, car).toFixed(2);
+        const askingPrice = payNeededToHit(miles, cheatSheetGoal, car).toFixed(2);
         const [dollars, cents] = askingPrice.split(".");
 
         row.querySelector(".pay-row__dollars").textContent = dollars;
@@ -281,19 +327,13 @@ const fillCheatSheet = () => {
         row.querySelector(".pay-row__flag").hidden = !isYourOffer;
     });
 
-    const payForNoMiles = payNeededToHit(0, cheatSheetGoalHourly, car);
-    const payPerMile = (payNeededToHit(10, cheatSheetGoalHourly, car) - payForNoMiles) / 10;
-    const roundedBase = Math.round(payForNoMiles * 2) / 2;
-    const roundedPerMile = Math.round(payPerMile * 4) / 4;
-    cheatSheetHeadline.textContent = ROUGH_MONEY_FORMAT.format(roundedBase) + ", plus " +
-        ROUGH_MONEY_FORMAT.format(roundedPerMile) + " a mile";
+    cheatSheetHeadline.textContent = easyRuleFor(cheatSheetGoal, car) + " a mile or more";
 
     const chipText = [
         (settings.mpg || "?") + " mpg",
         "$" + (Number(settings.gasPrice) || 0).toFixed(2) + " /gal",
         settings.homeState || "?",
-        Math.round(car.waitMinutes) + " min wait",
-        Math.round(car.speedMph) + " mph"
+        Math.round(car.wearCentsPerMile) + "¢ wear a mile"
     ];
 
     cheatSheetChips.forEach((chip, index) => {
@@ -310,8 +350,8 @@ const closeCheatSheet = () => {
     closeSheet(cheatSheetOverlay, cheatSheetPanel, 320);
 };
 
-const setCheatSheetGoal = (goalHourly, buttonToTurnOn, buttonToTurnOff) => {
-    cheatSheetGoalHourly = goalHourly;
+const setCheatSheetGoal = (goalPerMile, buttonToTurnOn, buttonToTurnOff) => {
+    cheatSheetGoal = goalPerMile;
 
     buttonToTurnOn.classList.add("seg__button--on");
     buttonToTurnOn.setAttribute("aria-pressed", "true");
@@ -342,17 +382,22 @@ const closeKeyboardOnEnter = (event) => {
     }
 };
 
+const jumpToMiles = (event) => {
+    const justTyped = event.inputType?.startsWith("insert");
+    if (justTyped && /^\d+\.\d\d$/.test(payBox.value) && milesBox.value === "") milesBox.focus();
+};
+
 payBox.addEventListener("input", updateVerdict);
+payBox.addEventListener("input", jumpToMiles);
 payBox.addEventListener("keydown", moveToMilesOnEnter);
 milesBox.addEventListener("input", updateVerdict);
 milesBox.addEventListener("keydown", closeKeyboardOnEnter);
 
-for (const box of [appMinutesBox, stopsBox, storeBox]) {
+for (const box of [appMinutesBox, storeBox, ...orderKindBoxes]) {
     box.addEventListener("input", updateVerdict);
 }
 
 appMinutesBox.addEventListener("keydown", moveToStoreOnEnter);
-stopsBox.addEventListener("keydown", moveToStoreOnEnter);
 storeBox.addEventListener("keydown", closeKeyboardOnEnter);
 
 skipButton.addEventListener("click", () => logOffer(false));
@@ -370,8 +415,8 @@ cheatSheetOverlay.addEventListener("cancel", (event) => {
     closeCheatSheet();
 });
 
-goodButton.addEventListener("click", () => setCheatSheetGoal(GOOD_HOURLY, goodButton, greatButton));
-greatButton.addEventListener("click", () => setCheatSheetGoal(GREAT_HOURLY, greatButton, goodButton));
+goodButton.addEventListener("click", () => setCheatSheetGoal(GOOD_PER_MILE, goodButton, greatButton));
+greatButton.addEventListener("click", () => setCheatSheetGoal(GREAT_PER_MILE, greatButton, goodButton));
 
 window.addEventListener("pageshow", (event) => {
     if (event.persisted) {
