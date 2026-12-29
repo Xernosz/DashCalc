@@ -2,24 +2,29 @@
 
 Every notable change to DashCalc goes here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - 2026-12-28
+## [1.1.0] - Unreleased
 
-True Trip. The grade tells you what an offer should pay, and now you can see what it did pay.
+Grades go by what you keep per mile now, and True Trip shows what an order really paid.
 
 ### Added
 
-- True Trip: 4 taps time an order from Take it to Delivered, then show what it really paid an hour. It handles add-on orders, cancelled orders and missed taps.
-- A practice order that walks you through True Trip. Nothing from it gets saved.
-- Boxes for the minutes, stops and store on an offer. All optional.
-- Time guesses that learn from your own trips, and from how far off the app's minutes usually are.
-- Store waits. DashCalc remembers how long each store takes, and the Journal lists your slowest ones.
-- Optional GPS, off by default. It only checks where you are when you tap.
-- Your hourly with the time between orders counted, and your miles for the year, in the Journal.
+- True Trip: tap at the store, when you've got the food, and at the drop-off. It keeps driving time and parked time apart, then shows what you kept.
+- Every kind of order: one, two from the same store, two different stores, and ones that pop up mid-trip. You can drop one off before the second store, or cancel just one.
+- 4 practice lessons that light up what to tap. Nothing from them gets saved.
+- An easy rule for your car, like "Take $1.75 a mile or more", so you can decide before you type anything.
+- Optional GPS, off by default. It only checks where you are when you tap. It fixes miles that are too low and counts unpaid miles between orders.
+- Store waits. The Journal lists your slowest stores.
+- Your miles for the year, and your hourly with the time between orders counted, in the Journal.
 - A box in Setup for wear on your car.
 - The 2027 IRS mileage rate, 76.5¢.
 
 ### Changed
 
+- The big number is what you keep per mile, and the grade goes by it. The hourly is still there, just smaller.
+- An offer where you'd keep less than $3 can't grade higher than a C, no matter how short it is.
+- Pay and miles are at the top, and typing the cents jumps you to miles.
+- The cheat sheet goes by what you keep per mile.
+- What you kept in the Journal takes out the unpaid miles GPS saw between orders.
 - What's New shows the 2 latest updates. The rest are behind a button.
 - State tax rates are from 2026, and all follow one rule: what a single driver with about $40,000 of taxable income pays on their next dollar.
 
