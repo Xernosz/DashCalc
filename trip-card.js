@@ -1,13 +1,21 @@
 const tripCard = document.getElementById("trip");
 const tripTitle = document.getElementById("trip-title");
-const tripClock = document.getElementById("trip-clock");
-const tripStops = document.querySelectorAll("#trip-route .route__stop");
+const tripRoute = document.getElementById("trip-route");
+const tripDriving = document.getElementById("trip-driving");
+const tripParked = document.getElementById("trip-parked");
+const tripClocks = document.getElementById("trip-clocks");
+const tripHint = document.getElementById("trip-hint");
+const tripStoreRow = document.getElementById("trip-store-row");
+const tripStore = document.getElementById("trip-store");
 const tripNextButton = document.getElementById("trip-next");
+const tripOtherButton = document.getElementById("trip-other");
+const tripAnotherButton = document.getElementById("trip-another");
 const tripUndoButton = document.getElementById("trip-undo");
 const tripSkipButton = document.getElementById("trip-skip");
 const tripCancelButton = document.getElementById("trip-cancel");
 const tripStopButton = document.getElementById("trip-stop");
 const tripResult = document.getElementById("trip-result");
+const tripResultText = document.getElementById("trip-result-text");
 const gpsBox = document.getElementById("use-gps");
 const gpsHint = document.getElementById("gps-hint");
 
@@ -25,99 +33,143 @@ const finishProblem = document.getElementById("finish-problem");
 const stackOverlay = document.getElementById("stack-overlay");
 const stackSheet = document.getElementById("stack");
 const stackClose = document.getElementById("stack-close");
-const stackAddButton = document.getElementById("stack-add");
+const stackSameButton = document.getElementById("stack-same");
+const stackOtherButton = document.getElementById("stack-other");
 const stackFinishButton = document.getElementById("stack-finish");
 
-const STAGES = [
-    { name: "driving", button: "I’m at the store", time: "storeAt", stop: "store" },
-    { name: "waiting", button: "I got the food", time: "foodAt", stop: "food" },
-    { name: "delivering", button: "Delivered", time: "endedAt", stop: "end" },
-    { name: "done", button: "Save this trip", time: null, stop: null }
-];
-
-const TIME_OF_STOP = { start: "startedAt", store: "storeAt", food: "foodAt", end: "endedAt" };
+const NEXT_BUTTON = { store: "I’m at the store", left: "Got the food", drop: "Dropped it off" };
+const JUST_TOOK_MINUTES = 30;
 const GPS_HINT = gpsHint.textContent;
 const CLOCK_FORMAT = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
-const stageNumber = (trip) => STAGES.findIndex((stage) => stage.name === trip.stage);
+const buildStop = (type, time, state) => {
+    const stop = document.createElement("li");
+    stop.className = "route__stop";
+    stop.dataset.state = state;
+    if (state === "next") stop.setAttribute("aria-current", "step");
 
-const showClock = (trip) => {
-    const minutes = minutesBetween(trip.startedAt, trip.endedAt ?? new Date().toISOString());
-    tripClock.textContent = Math.max(0, Math.floor(minutes)) + " min";
+    const name = document.createElement("span");
+    name.className = "route__name";
+    name.textContent = { start: "Took it", store: "Store", drop: "Drop" }[type];
+
+    const clock = document.createElement("time");
+    clock.className = "route__time";
+    clock.textContent = time ? CLOCK_FORMAT.format(new Date(time)) : state === "missed" ? "missed" : "";
+    stop.append(name, clock);
+    return stop;
+};
+
+const showRoute = (trip, state) => {
+    const stops = [buildStop("start", trip.startedAt, "done")];
+
+    for (const event of trip.events) {
+        if (event.type === "store" || event.type === "drop") stops.push(buildStop(event.type, event.at, event.at ? "done" : "missed"));
+    }
+
+    const storesAhead = state.parked ? state.storesLeft - 1 : state.storesLeft;
+    const ahead = [...Array(Math.max(0, storesAhead)).fill("store"), ...Array(state.dropsLeft).fill("drop")];
+    ahead.forEach((type, index) => stops.push(buildStop(type, null, index === 0 && !state.parked ? "next" : "later")));
+
+    tripRoute.replaceChildren(...stops);
+};
+
+const hintFor = (state) => {
+    if (state.finished) return "All dropped off. Save it to see what you kept.";
+    if (state.parked) return "Car off? Then this wait isn’t costing you any gas.";
+    if (state.next === "store") return state.storesLeft > 1 ? state.storesLeft + " stores to go." : "Tap when you park at the store.";
+    return state.dropsLeft > 1 ? state.dropsLeft + " drop-offs to go." : "Tap when it’s dropped off.";
 };
 
 const showTrip = () => {
     let trip = currentTrip();
-    if (trip !== null && trip.stage === "driving" && minutesBetween(trip.startedAt, new Date().toISOString()) > LONGEST_TRIP_MINUTES) {
+    if (trip !== null && trip.events.length === 0 && minutesBetween(trip.startedAt, new Date().toISOString()) > LONGEST_TRIP_MINUTES) {
         forgetTrip();
         trip = null;
     }
 
     tripCard.hidden = trip === null;
+    orderKind.hidden = trip !== null;
+    payLabel.textContent = trip === null ? "They pay" : "Extra pay";
+    milesLabel.textContent = trip === null ? "Miles" : "Extra miles";
     if (trip === null) return;
 
-    const now = stageNumber(trip);
-    tripTitle.textContent = trip.offer.store || "On a trip";
-    tripNextButton.textContent = STAGES[now].button;
-    tripSkipButton.hidden = now > 1;
+    const state = readTrip(trip);
+    const hasStoreName = storeKey(trip.offer.store) !== "";
+    tripTitle.textContent = hasStoreName ? trip.offer.store : "On a trip";
+    tripDriving.textContent = Math.floor(state.drivingMinutes);
+    tripParked.textContent = Math.floor(state.parkedMinutes);
+    tripClocks.dataset.now = state.finished ? "" : state.parked ? "parked" : "driving";
+    tripHint.textContent = hintFor(state);
+
+    tripNextButton.textContent = state.finished ? "Save this trip" : NEXT_BUTTON[state.next];
+    tripOtherButton.hidden = state.finished || state.next !== "store" || state.pickedUp <= state.dropped;
+    tripAnotherButton.hidden = state.finished;
+    tripSkipButton.hidden = state.finished || state.next === "drop";
+    tripStoreRow.hidden = !state.parked || trip.stores > 1 || (hasStoreName && document.activeElement !== tripStore);
+    if (document.activeElement !== tripStore) tripStore.value = trip.offer.store ?? "";
     gpsBox.checked = loadSettings().useGps === true;
 
-    tripStops.forEach((stop, index) => {
-        const time = trip[TIME_OF_STOP[stop.dataset.stop]];
-        const isPast = index <= now;
-        stop.dataset.state = time ? "done" : isPast ? "missed" : index === now + 1 ? "next" : "later";
-        stop.querySelector(".route__time").textContent = time ? CLOCK_FORMAT.format(new Date(time)) : isPast ? "missed" : "";
-        if (index === now + 1) stop.setAttribute("aria-current", "step");
-        else stop.removeAttribute("aria-current");
-    });
-
-    showClock(trip);
+    showRoute(trip, state);
 };
 
-const moveTrip = (wasMissed) => {
+const saveTap = (trip) => {
+    if (saveTrip(trip)) return true;
+    window.alert("Couldn’t save that tap. Your phone’s storage might be full.");
+    return false;
+};
+
+const tapTrip = (type) => {
     const trip = currentTrip();
     if (trip === null) return;
 
-    const stage = STAGES[stageNumber(trip)];
-    if (stage.name === "done") {
+    if (readTrip(trip).finished) {
         openFinish(false);
         return;
     }
 
-    if (!wasMissed) trip[stage.time] = new Date().toISOString();
-    trip.stage = STAGES[stageNumber(trip) + 1].name;
+    addTripEvent(trip, type ?? readTrip(trip).next, new Date().toISOString());
+    if (!saveTap(trip)) return;
 
-    if (!saveTrip(trip)) {
-        window.alert("Couldn’t save that tap. Your phone’s storage might be full.");
-        return;
-    }
-
-    if (!wasMissed && stage.stop !== "food") rememberSpot(stage.stop).then(showTrip);
+    const tapped = trip.events.at(-1).type;
+    if (tapped !== "left") rememberSpot(tapped).then(showTrip);
     showTrip();
-    if (stage.name === "delivering") openFinish(false);
+    if (trip.endedAt !== null) openFinish(false);
+};
+
+const skipTap = () => {
+    const trip = currentTrip();
+    if (trip === null) return;
+
+    const state = readTrip(trip);
+    addTripEvent(trip, state.next, null);
+    if (state.next === "store") addTripEvent(trip, "left", null);
+    if (saveTap(trip)) showTrip();
 };
 
 const undoTap = () => {
     const trip = currentTrip();
     if (trip === null) return;
 
-    const now = stageNumber(trip);
-    if (now === 0) {
+    if (trip.events.length === 0) {
         deleteOffer(trip.offerId);
         forgetTrip();
-        afterTripChange();
-        return;
+    } else {
+        undoTripEvent(trip);
     }
+    afterTripChange();
+};
 
-    const stage = STAGES[now - 1];
-    trip[stage.time] = null;
-    trip.stage = stage.name;
-    delete trip.spots[stage.stop];
-    if (stage.stop === "end") delete trip.gpsMiles;
-    delete trip.forgotToEnd;
-    if (stage.stop === "end") forget(LAST_DROP_STORAGE_KEY);
-    saveTrip(trip);
-    showTrip();
+const nameStore = () => {
+    const trip = currentTrip();
+    if (trip === null) return;
+    nameTripStore(trip.offerId, tripStore.value.trim());
+    refreshHabits();
+};
+
+const typeAnotherOrder = () => {
+    clearForm(false);
+    payBox.focus({ preventScroll: true });
+    payBox.closest(".card").scrollIntoView({ block: "center" });
 };
 
 const afterTripChange = () => {
@@ -153,6 +205,7 @@ const openFinish = (cancelled) => {
     finishProblem.textContent = "";
 
     if (cancelled) notes.push("Put in any pay you still got, and the miles you drove.");
+    else if (trip.events.some((event) => event.type === "cancel")) notes.push("One order got cancelled, so check the pay and miles.");
     if (minutes === null) notes.push("We’re not sure when you finished, so the time is our guess. Fix it if you know it.");
     if (!cancelled && gpsMiles > trip.offer.miles) notes.push("GPS says you went at least " + gpsMiles.toFixed(1) + " miles.");
     finishNote.textContent = notes.join(" ");
@@ -168,6 +221,31 @@ const closeFinish = () => {
 
 const readFinishBox = (box) => {
     return box.value.trim() === "" ? NaN : Number(box.value.replace("$", ""));
+};
+
+const showResult = (offer) => {
+    const grade = gradeOf(offer);
+    const drove = Number.isFinite(offer.trip.wait) ? Math.round(offer.minutes - offer.trip.wait) + " min driving, " +
+        Math.round(offer.trip.wait) + " min waiting." : "";
+    tripResult.hidden = false;
+    tripResult.dataset.grade = grade;
+    tripResultText.replaceChildren(
+        spanLine("trip-result__big", "You kept " + money(offer.keep)),
+        spanLine("trip-result__mile", money(offer.perMile) + " a mile, " + (grade === "S" ? "a gold star" : "grade " + grade)),
+        spanLine("trip-result__time", drove)
+    );
+};
+
+const hideResult = () => {
+    tripResult.hidden = true;
+    tripResultText.replaceChildren();
+};
+
+const spanLine = (className, text) => {
+    const line = document.createElement("span");
+    line.className = className;
+    line.textContent = text;
+    return line;
 };
 
 const saveFinish = (event) => {
@@ -206,29 +284,41 @@ const saveFinish = (event) => {
     closeFinish();
     afterTripChange();
 
-    tripResult.dataset.grade = offer.grade;
-    tripResult.textContent = "That one really paid " + money(offer.hourly) + " an hour. " +
-        (offer.grade === "S" ? "That’s a gold star." : "That’s " + (offer.grade === "A" || offer.grade === "F" ? "an " : "a ") + offer.grade + ".");
+    showResult(offer);
 
     if (takeNext) startNewTrip();
 };
 
-const cancelOrder = () => openFinish(true);
+const cancelOrder = () => {
+    const trip = currentTrip();
+    if (trip === null) return;
+
+    if (trip.drops === 1 || readTrip(trip).finished) {
+        openFinish(true);
+        return;
+    }
+
+    if (!window.confirm("Take one order off this trip?")) return;
+    dropOneOrder(trip);
+    afterTripChange();
+    if (currentTrip()?.endedAt) openFinish(false);
+};
 
 const stopTiming = () => {
     const trip = currentTrip();
     if (trip === null) return;
-    if (trip.stage !== "driving" && !window.confirm("Stop timing this trip? The order stays in your journal.")) return;
+    if (trip.events.length > 0 && !window.confirm("Stop timing this trip? The order stays in your journal.")) return;
 
     forgetTrip();
-    showTrip();
+    afterTripChange();
 };
 
 const startNewTrip = () => {
+    const shape = SHAPE_OF_KIND[pickedKind()];
     const offerId = logOffer(true);
     if (offerId === null) return;
 
-    startTrip(offerId);
+    startTrip(offerId, shape);
     rememberSpot("start").then(showTrip);
     showTrip();
     window.scrollTo({ top: 0 });
@@ -242,25 +332,34 @@ const takeOffer = () => {
     }
 
     const trip = currentTrip();
-    const usesTaps = habits.trips.length > 0;
-    tripResult.textContent = "";
-
-    if (trip !== null && (trip.stage !== "driving" || usesTaps)) {
-        openSheet(stackOverlay, stackSheet);
+    hideResult();
+    if (trip === null) {
+        startNewTrip();
         return;
     }
 
-    startNewTrip();
+    const state = readTrip(trip);
+    const usesTaps = trip.events.length > 0 || habits.trips.length > 0;
+    const justTookIt = minutesBetween(trip.startedAt, new Date().toISOString()) < JUST_TOOK_MINUTES;
+    if (!usesTaps && !justTookIt) {
+        forgetTrip();
+        startNewTrip();
+        return;
+    }
+
+    stackSameButton.hidden = state.finished || (state.pickedUp > 0 && !state.parked);
+    stackOtherButton.hidden = state.finished;
+    openSheet(stackOverlay, stackSheet);
 };
 
 const closeStack = () => closeSheet(stackOverlay, stackSheet, 320);
 
-const addTypedToTrip = () => {
+const addTypedToTrip = (isOtherStore) => {
     const trip = currentTrip();
     closeStack();
     if (trip === null || offerOnScreen === null) return;
 
-    if (!addToTrip(trip, offerOnScreen)) {
+    if (!addToTrip(trip, offerOnScreen, isOtherStore)) {
         window.alert("Couldn’t save that one. Your phone’s storage might be full.");
         return;
     }
@@ -278,10 +377,9 @@ const finishThenTake = () => {
         return;
     }
 
-    if (trip.stage !== "done") {
-        trip.stage = "done";
-        trip.forgotToEnd = true;
+    if (trip.endedAt === null) {
         trip.endedAt = new Date().toISOString();
+        trip.forgotToEnd = true;
         saveTrip(trip);
         showTrip();
     }
@@ -298,8 +396,9 @@ const changeGps = async () => {
         forget(LAST_DROP_STORAGE_KEY);
         const trip = currentTrip();
         if (trip !== null) {
-            trip.spots = {};
-            delete trip.gpsMiles;
+            trip.last = null;
+            trip.place = null;
+            trip.gpsMiles = 0;
             saveTrip(trip);
         }
         return;
@@ -317,17 +416,22 @@ const changeGps = async () => {
     }
 };
 
-tripNextButton.addEventListener("click", () => moveTrip(false));
-tripSkipButton.addEventListener("click", () => moveTrip(true));
+tripNextButton.addEventListener("click", () => tapTrip());
+tripOtherButton.addEventListener("click", () => tapTrip("drop"));
+tripAnotherButton.addEventListener("click", typeAnotherOrder);
+tripSkipButton.addEventListener("click", skipTap);
 tripUndoButton.addEventListener("click", undoTap);
 tripCancelButton.addEventListener("click", cancelOrder);
 tripStopButton.addEventListener("click", stopTiming);
+tripStore.addEventListener("change", nameStore);
+tripStore.addEventListener("blur", showTrip);
 gpsBox.addEventListener("change", changeGps);
 
 finishForm.addEventListener("submit", saveFinish);
 finishClose.addEventListener("click", closeFinish);
 stackClose.addEventListener("click", closeStack);
-stackAddButton.addEventListener("click", addTypedToTrip);
+stackSameButton.addEventListener("click", () => addTypedToTrip(false));
+stackOtherButton.addEventListener("click", () => addTypedToTrip(true));
 stackFinishButton.addEventListener("click", finishThenTake);
 
 for (const [overlay, close] of [[finishOverlay, closeFinish], [stackOverlay, closeStack]]) {

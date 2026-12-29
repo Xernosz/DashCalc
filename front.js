@@ -17,7 +17,8 @@ const page = document.documentElement;
 
 const EXAMPLE_TEXT = {
     keep: money(EXAMPLE_OFFER.keep),
-    hourly: money(EXAMPLE_OFFER.hourly),
+    perMile: money(EXAMPLE_OFFER.perMile),
+    hourly: "$" + Math.round(EXAMPLE_OFFER.hourly),
     gas: money(EXAMPLE_OFFER.gas),
     wear: money(EXAMPLE_OFFER.wear),
     tax: money(EXAMPLE_OFFER.tax),
@@ -36,7 +37,7 @@ for (const spot of document.querySelectorAll("[data-example-grade]")) {
 
 const drive = document.querySelector(".drive");
 const keepNumber = document.getElementById("drive-keep");
-const hourNumber = document.getElementById("drive-hourly");
+const perMileNumber = document.getElementById("drive-permile");
 const gradeRing = document.getElementById("drive-ring");
 const revealItems = [...document.querySelectorAll("[data-in]")];
 
@@ -129,7 +130,7 @@ const paintDrive = () => {
     keepNumber.textContent = money(EXAMPLE_OFFER.pay - lostToCosts * progress(driveShown, 0.24, 0.54));
 
     const landed = progress(driveShown, 0.58, 0.78);
-    hourNumber.textContent = money(EXAMPLE_OFFER.hourly * landed);
+    perMileNumber.textContent = money(EXAMPLE_OFFER.perMile * landed);
     gradeRing.setAttribute("stroke-dasharray", (66 * landed).toFixed(1) + " 100");
 
     if (driveShown !== driveTarget) requestAnimationFrame(paintDrive);
@@ -148,20 +149,21 @@ const tryForm = document.getElementById("try-form");
 const tryPay = document.getElementById("try-pay");
 const tryMiles = document.getElementById("try-miles");
 const tryGrade = document.getElementById("try-grade");
-const tryHourly = document.getElementById("try-hourly");
-let tryShownHourly = EXAMPLE_OFFER.hourly;
+const tryPerMile = document.getElementById("try-permile");
+const tryKeep = document.getElementById("try-keep");
+let tryShownPerMile = EXAMPLE_OFFER.perMile;
 let tryCountRun = 0;
 
 const countUpTo = (target) => {
-    const from = tryShownHourly;
+    const from = tryShownPerMile;
     const run = ++tryCountRun;
     const started = performance.now();
 
     const step = (now) => {
         if (run !== tryCountRun) return;
         const done = motionIsOk ? progress(now - started, 0, 260) : 1;
-        tryShownHourly = from + (target - from) * (1 - Math.pow(1 - done, 3));
-        tryHourly.textContent = money(tryShownHourly);
+        tryShownPerMile = from + (target - from) * (1 - Math.pow(1 - done, 3));
+        tryPerMile.textContent = money(tryShownPerMile);
         if (done < 1) requestAnimationFrame(step);
     };
 
@@ -174,7 +176,8 @@ const updateTry = () => {
     if (!(pay >= 0 && miles > 0)) return;
 
     const offer = evaluateOffer(pay, miles, false, EXAMPLE_CAR);
-    countUpTo(offer.hourly);
+    countUpTo(offer.perMile);
+    tryKeep.textContent = money(offer.keep);
 
     if (tryForm.dataset.grade !== offer.grade) {
         tryForm.dataset.grade = offer.grade;
@@ -377,7 +380,7 @@ const offerChip = rider.querySelector(".chip--offer");
 const verdictChip = rider.querySelector(".chip--verdict");
 const chipOffer = document.getElementById("chip-offer");
 const chipGrade = document.getElementById("chip-grade");
-const chipHourly = document.getElementById("chip-hourly");
+const chipPerMile = document.getElementById("chip-permile");
 const pauseButton = document.getElementById("map-pause");
 const gl = mapCanvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
 
@@ -392,7 +395,7 @@ const DELIVERY_ROUTES = [
 for (const route of DELIVERY_ROUTES) {
     const offer = evaluateOffer(route.pay, route.miles, false, EXAMPLE_CAR);
     route.grade = offer.grade;
-    route.hourly = offer.hourly;
+    route.perMile = offer.perMile;
     route.legs = [];
     route.length = 0;
 
@@ -516,7 +519,7 @@ if (gl) {
     const showRoute = (route) => {
         chipOffer.textContent = money(route.pay) + " · " + route.miles + " mi";
         chipGrade.textContent = route.grade;
-        chipHourly.textContent = money(route.hourly);
+        chipPerMile.textContent = money(route.perMile);
         verdictChip.dataset.grade = route.grade;
         chipHalfWidth = Math.max(offerChip.offsetWidth, verdictChip.offsetWidth) / 2;
     };
@@ -639,7 +642,7 @@ if (gl) {
 }
 
 const SEEN_NEWS_KEY = "dashcalc-seen-news";
-const LATEST_NEWS = "2";
+const LATEST_NEWS = "3";
 const newsMoreButton = document.getElementById("news-more");
 const newsHistory = document.getElementById("news-history");
 const newsDialog = document.getElementById("news");

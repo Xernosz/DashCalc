@@ -110,6 +110,7 @@ const editableSpan = (className, text, field, label) => {
 };
 
 const buildEntry = (offer) => {
+    const grade = gradeOf(offer);
     const payValue = editableSpan("entry__pay", moneyOrDash(offer.pay), "pay", "Pay");
     const milesValue = editableSpan("entry__miles", milesOrDash(offer.miles), "miles", "Miles");
 
@@ -120,8 +121,8 @@ const buildEntry = (offer) => {
     const rateLine = document.createElement("div");
     rateLine.className = "entry__rates";
     rateLine.append(
-        spanWith("entry__rate", moneyOrDash(offer.hourly) + " an hour"),
-        spanWith("entry__rate", moneyOrDash(perMileOf(offer)) + " a mile")
+        spanWith("entry__rate", moneyOrDash(perMileOf(offer)) + " a mile"),
+        spanWith("entry__rate", "kept " + moneyOrDash(offer.keep))
     );
 
     const stamp = document.createElement("time");
@@ -157,9 +158,9 @@ const buildEntry = (offer) => {
 
     const entry = document.createElement("article");
     entry.className = "entry";
-    entry.dataset.grade = offer.grade;
+    entry.dataset.grade = grade;
     entry.dataset.id = offer.id;
-    entry.append(spanWith("entry__grade", offer.grade === "S" ? "★" : offer.grade), details, deleteButton);
+    entry.append(spanWith("entry__grade", grade === "S" ? "★" : grade), details, deleteButton);
 
     return entry;
 };
@@ -173,8 +174,8 @@ const showShift = (offers) => {
     if (row.hidden) return;
 
     let note = Math.round(shift.betweenMinutes) + " min between " + shift.trips + " timed trips";
-    if (shift.unpaidMiles >= 0.1) note += ", and about " + shift.unpaidMiles.toFixed(1) + " unpaid miles";
-    document.getElementById("shift-hourly").textContent = money(shift.hourly);
+    if (shift.unpaidMiles >= 0.1) note += ", and about " + shift.unpaidMiles.toFixed(1) + " unpaid miles, already taken out of what you kept";
+    document.getElementById("shift-hourly").textContent = "$" + Math.round(shift.hourly);
     document.getElementById("shift-note").textContent = note + ".";
 };
 
@@ -233,14 +234,14 @@ const showTotals = (offers) => {
     sumSkipped.textContent = totals.skipped;
     sumKept.textContent = totals.took > 0 ? money(totals.kept) : "—";
     sumMiles.textContent = totals.took > 0 ? totals.miles.toFixed(1) : "—";
-    sumHourly.textContent = totals.hourly === null ? "—" : money(totals.hourly);
+    sumHourly.textContent = totals.hourly === null ? "—" : "$" + Math.round(totals.hourly);
     sumPerMile.textContent = totals.perMile === null ? "—" : money(totals.perMile);
-    sumHourly.dataset.grade = hourlyGrade(totals.hourly, totals.perMile);
-    sumPerMile.dataset.grade = perMileGrade(totals.hourly, totals.perMile);
+    sumPerMile.dataset.grade = gradeFor(totals.kept, totals.perMile);
 
     gradeStrip.replaceChildren(...offers.slice(0, 12).reverse().map((offer) => {
-        const chip = spanWith("strip__chip" + (offer.took ? "" : " strip__chip--skipped"), offer.grade === "S" ? "★" : offer.grade);
-        chip.dataset.grade = offer.grade;
+        const grade = gradeOf(offer);
+        const chip = spanWith("strip__chip" + (offer.took ? "" : " strip__chip--skipped"), grade === "S" ? "★" : grade);
+        chip.dataset.grade = grade;
         return chip;
     }));
 
@@ -406,7 +407,7 @@ const csvRowFor = (offer) => {
         numberOrEmpty(offer.minutes, 1),
         numberOrEmpty(offer.hourly, 2),
         numberOrEmpty(perMileOf(offer), 2),
-        csvText(offer.grade),
+        gradeOf(offer),
         csvText(offer.store),
         offer.trip ? "yes" : "no",
         numberOrEmpty(offer.trip?.wait, 1)
@@ -459,16 +460,21 @@ const cleanTrip = (trip) => {
     };
 };
 
+const cleanCount = (count, fallback) => {
+    return Number.isInteger(count) && count >= 1 && count <= 20 ? count : fallback;
+};
+
 const cleanOffer = (offer) => {
     const cleaned = {
         ...offer,
         store: typeof offer.store === "string" ? offer.store.slice(0, LONGEST_STORE_NAME) : "",
         appMinutes: offer.appMinutes > 0 && Number.isFinite(offer.appMinutes) ? offer.appMinutes : null,
-        stops: Number.isInteger(offer.stops) && offer.stops >= NORMAL_STOPS ? offer.stops : NORMAL_STOPS,
+        stores: cleanCount(offer.stores, 1),
+        drops: cleanCount(offer.drops, orderShape({ stops: cleanCount(offer.stops, 2) }).drops),
         trip: cleanTrip(offer.trip)
     };
 
-    if (!["S", "A", "B", "C", "D", "F"].includes(offer.grade)) cleaned.grade = hourlyGrade(offer.hourly ?? 0, offer.perMile ?? 0);
+    if (!["S", "A", "B", "C", "D", "F"].includes(offer.grade)) cleaned.grade = gradeOf(offer);
     if (!Number.isFinite(offer.taxRate)) delete cleaned.taxRate;
     return cleaned;
 };

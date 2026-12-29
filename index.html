@@ -7,7 +7,7 @@
     content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://dashcalc.goatcounter.com; object-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description"
-    content="Type in a DoorDash offer and see what it really pays an hour after gas, wear, and taxes.">
+    content="Type in a DoorDash offer and see what you really keep per mile after gas, wear, and taxes.">
   <meta name="theme-color" content="#0E0F12">
   <title>DashCalc &middot; Is this offer worth it?</title>
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -1118,11 +1118,11 @@
       background: var(--red);
     }
 
-    .steps li+li::after {
+    .steps li:not(:last-child)::after {
       content: "";
       position: absolute;
       left: 11px;
-      bottom: calc(100% - 12px);
+      top: 12px;
       width: 4px;
       height: 100%;
       background: var(--red);
@@ -1398,7 +1398,7 @@
       <canvas class="hero__map" id="map" aria-hidden="true"></canvas>
       <div class="rider" aria-hidden="true">
         <div class="chip chip--offer"><span class="chip__label">New offer</span><b id="chip-offer">$9.50 &middot; 4.2 mi</b></div>
-        <div class="chip chip--verdict" data-example-grade><span class="chip__grade" id="chip-grade" data-example="grade">A</span><b id="chip-hourly" data-example="hourly">$22.63</b><span class="chip__unit">an hour</span></div>
+        <div class="chip chip--verdict" data-example-grade><span class="chip__grade" id="chip-grade" data-example="grade">A</span><b id="chip-permile" data-example="perMile">$1.44</b><span class="chip__unit">kept a mile</span></div>
       </div>
       <div class="hero__shade"></div>
       <button class="hero__pause" id="map-pause" type="button" aria-pressed="false" aria-label="Pause the map" hidden>
@@ -1412,7 +1412,7 @@
       <div class="hero__copy">
         <h1><span class="hero__line"><span>Is this offer</span></span><span class="hero__line"><span><em>worth it?</em></span></span>
         </h1>
-        <p>Punch in the pay and the miles. See what you actually make an hour after gas, wear and taxes.</p>
+        <p>Punch in the pay and the miles. See what you really keep for every mile after gas, wear and taxes.</p>
         <div class="hero__go">
           <a class="cta" href="calculator.html">Open the calculator <svg class="icon" aria-hidden="true">
               <use href="icons/ui.svg#arrow-right" />
@@ -1467,7 +1467,7 @@
             </svg>
             <span class="stamp__grade" data-example="grade">A</span>
           </div>
-          <div class="stamp__text"><b id="drive-hourly" data-example="hourly">$22.63</b>an hour<small>Example car: 25 mpg, gas $3.40, Texas</small></div>
+          <div class="stamp__text"><b id="drive-permile" data-example="perMile">$1.44</b>kept a mile<small>Example car: 25 mpg, gas $3.40, Texas</small></div>
         </div>
       </div>
     </section>
@@ -1486,8 +1486,8 @@
         <div class="result tilt" data-in aria-live="polite">
           <div class="result__grade" id="try-grade">A</div>
           <div>
-            <div class="result__big" id="try-hourly" data-example="hourly">$22.63</div>
-            <div class="result__sub">an hour, after gas, wear and taxes</div>
+            <div class="result__big" id="try-permile" data-example="perMile">$1.44</div>
+            <div class="result__sub">a mile. You keep <span id="try-keep" data-example="keep">$6.06</span> after gas, wear and taxes</div>
           </div>
         </div>
       </form>
@@ -1516,12 +1516,12 @@
 
     <section class="block" id="true-trip">
       <h2 class="rise" data-in>Took it? See what it <em>really paid.</em></h2>
-      <p class="rise" data-in>True Trip times the order while you drive it. Four taps, all while you’re parked.</p>
+      <p class="rise" data-in>Tap when you park, when you get the food, and when you drop it off. Works for two orders at once too, and the ones that pop up while you’re driving.</p>
       <ol class="steps">
         <li>Take it</li>
-        <li>I’m at the store</li>
-        <li>I got the food</li>
-        <li>Delivered<small>Then you see your real hourly, and DashCalc remembers how long that store made you wait.</small></li>
+        <li>I’m at the store<small>Car off. The driving clock stops while you wait.</small></li>
+        <li>Got the food</li>
+        <li>Dropped it off<small>Then you see what you really kept.</small></li>
       </ol>
       <a class="cta" href="calculator.html#practice">Try a practice order</a>
     </section>
@@ -1593,18 +1593,23 @@
         <circle class="news__stop" cx="214" cy="46" r="7" />
         <circle class="news__end" cx="298" cy="46" r="9" />
       </svg>
-      <time datetime="2026-12-28">Dec 28th, 2026</time>
-      <h3>Say hi to True Trip</h3>
-      <p>Take an offer, then tap as you go. DashCalc times it, shows what it really paid, and learns which stores are slow.</p>
-      <a class="news__show" href="calculator.html#practice">Show me how</a>
+      <time datetime="2026-12-29">Dec 29th, 2026</time>
+      <h3>It’s about what you keep</h3>
+      <p>Grades go by what you keep per mile now, so waiting on food can’t drag them down. Two orders at once and mid-trip add-ons work too.</p>
+      <a class="news__show" href="calculator.html#lessons">Show me how</a>
     </article>
     <article class="news__before">
       <time datetime="2026-12-28">Dec 28th, 2026</time>
-      <h3>Fairer grades</h3>
-      <p>Your mpg and gas price count for real now, so grades may look different.</p>
+      <h3>Say hi to True Trip</h3>
+      <p>Tap as you drive an order and see what it really paid.</p>
     </article>
     <button class="news__more" id="news-more" type="button" aria-expanded="false" aria-controls="news-history">See all updates</button>
     <ul class="news__list" id="news-history" hidden>
+      <li>
+        <time datetime="2026-12-28">Dec 28th, 2026</time>
+        <h3>Your mpg counts for real</h3>
+        <p>Mpg and gas price weren’t changing the grade before. Now they do.</p>
+      </li>
       <li>
         <time datetime="2026-09-28">Sep 28th, 2026</time>
         <h3>DashCalc v1.0.0</h3>
@@ -1626,8 +1631,8 @@
   </dialog>
 
   <script src="counter.js?v=3"></script>
-  <script src="shared.js?v=6"></script>
-  <script src="front.js?v=6"></script>
+  <script src="shared.js?v=7"></script>
+  <script src="front.js?v=7"></script>
 </body>
 
 </html>

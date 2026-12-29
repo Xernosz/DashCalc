@@ -135,11 +135,28 @@ const addUpMilesDriven = (offers) => {
     return offers.reduce((total, offer) => total + Number(milesDriven(offer.miles, offer.farTrip) || 0), 0);
 };
 
+const unpaidMilesOf = (offer) => {
+    const miles = offer.trip?.unpaidMiles;
+    return Number.isFinite(miles) && miles > 0 ? miles : 0;
+};
+
+const costPerMileOf = (offer) => {
+    const driven = milesDriven(offer.miles, offer.farTrip);
+    return driven > 0 ? (Number(offer.gas || 0) + Number(offer.wear || 0)) / driven : 0;
+};
+
+const gradeOf = (offer) => {
+    const perMile = Number.isFinite(offer.perMile) ? offer.perMile : offer.keep / milesDriven(offer.miles, offer.farTrip);
+    return gradeFor(offer.keep, perMile) || "F";
+};
+
 const summarizeOffers = (offers) => {
     const taken = offers.filter((offer) => offer.took);
-    const keptTotal = addUp(taken, "keep");
+    const unpaidMiles = taken.reduce((total, offer) => total + unpaidMilesOf(offer), 0);
+    const unpaidCost = taken.reduce((total, offer) => total + unpaidMilesOf(offer) * costPerMileOf(offer), 0);
+    const keptTotal = addUp(taken, "keep") - unpaidCost;
     const hoursTotal = addUp(taken, "minutes") / 60;
-    const milesTotal = addUpMilesDriven(taken);
+    const milesTotal = addUpMilesDriven(taken) + unpaidMiles;
 
     return {
         seen: offers.length,
@@ -147,6 +164,7 @@ const summarizeOffers = (offers) => {
         skipped: offers.length - taken.length,
         kept: keptTotal,
         miles: milesTotal,
+        unpaidMiles: unpaidMiles,
         hourly: hoursTotal > 0 ? keptTotal / hoursTotal : null,
         perMile: milesTotal > 0 ? keptTotal / milesTotal : null
     };

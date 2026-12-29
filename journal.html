@@ -169,6 +169,10 @@
       border-top: 1px solid var(--line);
     }
 
+    .tally__row[hidden]+.tally__row {
+      border-top: 0;
+    }
+
     .tally__label {
       min-width: 0;
       overflow-wrap: anywhere;
@@ -352,9 +356,7 @@
     }
 
     .entry__rate+.entry__rate::before {
-      content: "and ";
-      color: var(--text-mute);
-      font-weight: 400;
+      content: "";
     }
 
     .entry__meta {
@@ -659,9 +661,9 @@
         </div>
         <div class="kept__big" id="sum-kept">&mdash;</div>
         <div class="rates">
-          <div class="rate"><b id="sum-hourly" data-grade="">&mdash;</b><span>an hour</span></div>
           <div class="rate"><b id="sum-permile" data-grade="">&mdash;</b><span>a mile</span></div>
           <div class="rate"><b id="sum-miles">&mdash;</b><span>miles driven</span></div>
+          <div class="rate"><b id="sum-hourly">&mdash;</b><span>an hour, roughly</span></div>
         </div>
         <div class="strip">
           <span class="strip__label">Your last offers</span>
@@ -756,10 +758,10 @@
   </dialog>
 
   <script src="counter.js?v=3"></script>
-  <script src="shared.js?v=6"></script>
-  <script src="offers.js?v=6"></script>
-  <script src="trips.js?v=6"></script>
-  <script src="journal.js?v=6"></script>
+  <script src="shared.js?v=7"></script>
+  <script src="offers.js?v=7"></script>
+  <script src="trips.js?v=7"></script>
+  <script src="journal.js?v=7"></script>
 </body>
 
 </html>
